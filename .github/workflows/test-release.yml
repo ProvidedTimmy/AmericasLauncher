@@ -29,6 +29,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Full history, so the release notes can list every commit that upstream main does not have.
+          fetch-depth: 0
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
@@ -74,19 +77,43 @@ jobs:
       - name: Zip output
         run: Compress-Archive -Path publish\* -DestinationPath ${{ steps.ver.outputs.zip }}
 
+      # "Changes" is every commit here that upstream main does not have (commits that only touch .github are
+      # left out), each with the state of its upstream pull request. "Pending" is .github/test-pending.md.
       - name: Write release notes
         shell: pwsh
         env:
           REF_NAME: ${{ github.ref_name }}
         run: |
-          $subject = git log -1 --format=%s
-          @(
-            "Test build of commit ${{ github.sha }} on ``$env:REF_NAME``."
-            ""
-            "> $subject"
-            ""
+          $upstream = "isaac-btw/AmericasLauncher"
+          git fetch --no-tags "https://github.com/$upstream.git" main
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch upstream main" }
+          $commits = @(git log --reverse --format="%H%x09%s" FETCH_HEAD..HEAD -- . ":(exclude).github")
+
+          $notes = @(
+            "Test build of ``$env:REF_NAME`` at ${{ github.sha }}."
             "Version shown in the launcher: ``${{ steps.ver.outputs.version }}``. This is a draft: it is not a public release."
-          ) | Out-File notes.md -Encoding utf8
+            ""
+            "## Changes in this build"
+            ""
+          )
+          if ($commits.Count -eq 0) { $notes += "None. This build matches upstream main." }
+          foreach ($c in $commits) {
+            $sha, $subject = $c -split "`t", 2
+            $status = "not in a pull request yet"
+            $prs = gh api "repos/$upstream/commits/$sha/pulls" 2>$null | ConvertFrom-Json
+            if ($LASTEXITCODE -eq 0 -and $prs) {
+              $pr = @($prs)[0]
+              $state = if ($pr.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
+              $status = "[PR #$($pr.number)]($($pr.html_url)) $state"
+            }
+            $notes += "- $subject (``$($sha.Substring(0, 7))``): $status"
+          }
+
+          $notes += @("", "## Pending", "")
+          if (Test-Path .github/test-pending.md) { $notes += Get-Content .github/test-pending.md }
+          else { $notes += "Nothing listed." }
+          $notes | Out-File notes.md -Encoding utf8
+          Get-Content notes.md
 
       # A rerun for the same commit replaces its draft. Only drafts named test-* are ever deleted.
       - name: Remove older draft test releases
