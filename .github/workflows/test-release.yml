@@ -97,27 +97,28 @@ jobs:
             ""
           )
           if ($commits.Count -eq 0) { $notes += "None. This build matches upstream main." }
+          # Which upstream pull request carries each commit. The commits here are cherry-picks, so their hashes differ
+          # from the ones on the pull request branches: they are matched by subject. One request lists the pull
+          # requests and one more per pull request of this fork's owner lists its commits. (Searching once per commit
+          # ran into the search API's limit of 30 requests a minute.)
+          $owner = "${{ github.repository_owner }}"
+          $bySubject = @{}
+          $json = gh api "repos/$upstream/pulls?state=all&per_page=100"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not list upstream pull requests"; $json = "[]" }
+          $mine = @($json | ConvertFrom-Json | Where-Object { $_.user.login -eq $owner } | Sort-Object number)
+          foreach ($pr in $mine) {
+            $state = if ($pr.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
+            $status = "[PR #$($pr.number)]($($pr.html_url)) $state"
+            $bySubject[$pr.title] = $status
+            $json = gh api "repos/$upstream/pulls/$($pr.number)/commits?per_page=100"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not list the commits of #$($pr.number)"; continue }
+            foreach ($commit in @($json | ConvertFrom-Json)) {
+              $bySubject[($commit.commit.message -split "`n")[0].Trim()] = $status   # a later pull request wins
+            }
+          }
           foreach ($c in $commits) {
             $sha, $subject = $c -split "`t", 2
-            $status = "not in a pull request yet"
-            # Upstream's pull requests are searched for the commit hash. The commit endpoint is no use here:
-            # it does not list a pull request for a commit that only the fork has.
-            $json = gh api "search/issues?q=repo:$upstream+type:pr+$sha"
-            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Pull request lookup failed for $sha"; $json = '{"items":[]}' }
-            $prs = @(($json | ConvertFrom-Json).items)
-            # A commit that was cherry-picked here has another hash than on its pull request branch: look for the title.
-            if ($prs.Count -eq 0) {
-              $q = [uri]::EscapeDataString("repo:$upstream type:pr in:title `"$subject`"")
-              $json = gh api "search/issues?q=$q"
-              if ($LASTEXITCODE -eq 0) {
-                $prs = @(($json | ConvertFrom-Json).items | Where-Object { $_.title -eq $subject } | Sort-Object number -Descending)
-              }
-            }
-            if ($prs.Count -gt 0) {
-              $pr = $prs[0]
-              $state = if ($pr.pull_request.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
-              $status = "[PR #$($pr.number)]($($pr.html_url)) $state"
-            }
+            $status = if ($bySubject.ContainsKey($subject)) { $bySubject[$subject] } else { "not in a pull request yet" }
             $notes += "- $subject (``$($sha.Substring(0, 7))``): $status"
           }
 
@@ -126,6 +127,7 @@ jobs:
           else { $notes += "Nothing listed." }
           $notes | Out-File notes.md -Encoding utf8
           Get-Content notes.md
+          exit 0   # a failed lookup above only costs the pull request links, never the build
 
       # A rerun for the same commit replaces its draft. Only drafts named test-* are ever deleted.
       - name: Remove older draft test releases
