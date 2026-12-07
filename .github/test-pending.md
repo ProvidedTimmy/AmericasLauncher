@@ -1,7 +1,5 @@
-**Needs testing in this build**
+**Tested in test build 14** (PRs #402, #403, #404 are open)
 
-- Larpcity on the Launch page: the card, Install / Update, the Console button (Series X / S), Launch Game. Each opens Launch > CNF and runs there.
-- Larpcity in Quick Play: Start Setup > Larpcity (Community), pick the console, then Check Update, Update and Play.
 - Auto Save: Install and Re-Save keep the replaced saves as `saves.replaced`; Re-Save shows the date of the backup.
 - FoxHound: Install over an existing copy.
 - Settings: a damaged `config.json` falls back to `config.json.bak`.
@@ -14,9 +12,9 @@
 - Community CNF-Larp: Check and Install read from `larpcity/larp`.
 - UPDATE zip install with a custom Larpcity folder.
 
-**Tested**
+**Changed upstream**
 
-- UPDATE zip install: a real update worked on test build 2.
+- Larpcity in Quick Play: upstream added its own CNF setup to Quick Play, so the runner from PR #405 was dropped here. The `larpcity/larp` rename is still only on this branch.
 
 **No change needed**
 
