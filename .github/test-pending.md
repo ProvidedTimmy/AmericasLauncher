@@ -1,6 +1,10 @@
 **Needs testing**
 
-- UPDATE zip install: run a real update from an older Community CNF-Larp build and confirm the game starts.
+- UPDATE zip install with a custom Larpcity folder (the folder options upstream added after test build 2).
+
+**Tested**
+
+- UPDATE zip install: a real update worked on test build 2.
 
 **Not started** (found in the app review, none approved yet)
 
