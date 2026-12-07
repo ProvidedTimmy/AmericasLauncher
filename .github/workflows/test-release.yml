@@ -105,6 +105,14 @@ jobs:
             $json = gh api "search/issues?q=repo:$upstream+type:pr+$sha"
             if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Pull request lookup failed for $sha"; $json = '{"items":[]}' }
             $prs = @(($json | ConvertFrom-Json).items)
+            # A commit that was cherry-picked here has another hash than on its pull request branch: look for the title.
+            if ($prs.Count -eq 0) {
+              $q = [uri]::EscapeDataString("repo:$upstream type:pr in:title `"$subject`"")
+              $json = gh api "search/issues?q=$q"
+              if ($LASTEXITCODE -eq 0) {
+                $prs = @(($json | ConvertFrom-Json).items | Where-Object { $_.title -eq $subject } | Sort-Object number -Descending)
+              }
+            }
             if ($prs.Count -gt 0) {
               $pr = $prs[0]
               $state = if ($pr.pull_request.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
