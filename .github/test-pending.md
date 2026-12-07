@@ -1,5 +1,7 @@
 **Needs testing in this build**
 
+- Larpcity on the Launch page: the card, Install / Update, the Console button (Series X / S), Launch Game. Each opens Launch > CNF and runs there.
+- Larpcity in Quick Play: Start Setup > Larpcity (Community), pick the console, then Check Update, Update and Play.
 - Auto Save: Install and Re-Save keep the replaced saves as `saves.replaced`; Re-Save shows the date of the backup.
 - FoxHound: Install over an existing copy.
 - Settings: a damaged `config.json` falls back to `config.json.bak`.
