@@ -1,0 +1,118 @@
+name: Test Release (draft)
+
+# For forks: every push to main (or a manual run) builds the launcher the same way release.yml does and puts the
+# zip in a DRAFT release. A draft is only visible to people with write access to the fork, and it creates no tag.
+# It never runs in isaac-btw/AmericasLauncher, where release.yml publishes the real releases from version tags.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-release:
+    name: Build draft test release
+    if: github.repository != 'isaac-btw/AmericasLauncher'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # How many draft test releases are kept; older ones are deleted.
+      KEEP_DRAFTS: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # The test build takes the version of the newest upstream release, so the launcher's own update check
+      # reports "up to date" and does not replace the test build. Falls back to <Version> in the .csproj.
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $base = ""
+          try {
+            $tag = gh api repos/isaac-btw/AmericasLauncher/releases/latest --jq .tag_name
+            if ($LASTEXITCODE -eq 0 -and $tag -match '^[vV]?(\d+\.\d+\.\d+)$') { $base = $Matches[1] }
+          } catch { }
+          if (-not $base) {
+            [xml]$proj = Get-Content src/AmericasLauncher/AmericasLauncher.csproj
+            $base = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
+          }
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          "version=$base-test.${{ github.run_number }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=test-$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "zip=AmericasLauncher-test-$sha-win-x64.zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Restore dependencies
+        run: dotnet restore src/AmericasLauncher/AmericasLauncher.csproj
+
+      - name: Publish (self-contained, single-file)
+        run: >
+          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -o publish
+
+      - name: Zip output
+        run: Compress-Archive -Path publish\* -DestinationPath ${{ steps.ver.outputs.zip }}
+
+      - name: Write release notes
+        shell: pwsh
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $subject = git log -1 --format=%s
+          @(
+            "Test build of commit ${{ github.sha }} on ``$env:REF_NAME``."
+            ""
+            "> $subject"
+            ""
+            "Version shown in the launcher: ``${{ steps.ver.outputs.version }}``. This is a draft: it is not a public release."
+          ) | Out-File notes.md -Encoding utf8
+
+      # A rerun for the same commit replaces its draft. Only drafts named test-* are ever deleted.
+      - name: Remove older draft test releases
+        shell: pwsh
+        run: |
+          $drafts = gh release list --repo "${{ github.repository }}" --limit 100 --json tagName,isDraft,createdAt |
+            ConvertFrom-Json |
+            Where-Object { $_.isDraft -and $_.tagName -like 'test-*' } |
+            Sort-Object createdAt -Descending
+          $keep = [int]$env:KEEP_DRAFTS - 1
+          $n = 0
+          foreach ($d in $drafts) {
+            if ($d.tagName -ne "${{ steps.ver.outputs.tag }}") {
+              $n++
+              if ($n -le $keep) { continue }
+            }
+            Write-Host "Deleting draft $($d.tagName)"
+            gh release delete $d.tagName --repo "${{ github.repository }}" --yes
+          }
+
+      - name: Create draft release
+        shell: pwsh
+        run: >
+          gh release create "${{ steps.ver.outputs.tag }}" "${{ steps.ver.outputs.zip }}"
+          --repo "${{ github.repository }}"
+          --draft
+          --target "${{ github.sha }}"
+          --title "Test build ${{ steps.ver.outputs.sha }} (${{ steps.ver.outputs.version }})"
+          --notes-file notes.md
