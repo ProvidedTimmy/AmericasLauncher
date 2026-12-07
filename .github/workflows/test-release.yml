@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: write
-  # Read only: the release notes look up the pull request each commit belongs to.
-  pull-requests: read
 
 concurrency:
   group: test-release-${{ github.ref }}
@@ -102,13 +100,14 @@ jobs:
           foreach ($c in $commits) {
             $sha, $subject = $c -split "`t", 2
             $status = "not in a pull request yet"
-            # Asked of this fork: upstream does not list a pull request for a commit that only the fork has.
-            $json = gh api "repos/${{ github.repository }}/commits/$sha/pulls"
-            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Pull request lookup failed for $sha"; $json = "[]" }
-            $prs = @($json | ConvertFrom-Json | Where-Object { $_.base.repo.full_name -eq $upstream })
+            # Upstream's pull requests are searched for the commit hash. The commit endpoint is no use here:
+            # it does not list a pull request for a commit that only the fork has.
+            $json = gh api "search/issues?q=repo:$upstream+type:pr+$sha"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Pull request lookup failed for $sha"; $json = '{"items":[]}' }
+            $prs = @(($json | ConvertFrom-Json).items)
             if ($prs.Count -gt 0) {
               $pr = $prs[0]
-              $state = if ($pr.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
+              $state = if ($pr.pull_request.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
               $status = "[PR #$($pr.number)]($($pr.html_url)) $state"
             }
             $notes += "- $subject (``$($sha.Substring(0, 7))``): $status"
