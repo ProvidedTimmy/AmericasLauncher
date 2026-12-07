@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  # Read only: the release notes look up the pull request each commit belongs to.
+  pull-requests: read
 
 concurrency:
   group: test-release-${{ github.ref }}
@@ -101,9 +103,10 @@ jobs:
             $sha, $subject = $c -split "`t", 2
             $status = "not in a pull request yet"
             # Asked of this fork: upstream does not list a pull request for a commit that only the fork has.
-            $prs = gh api "repos/${{ github.repository }}/commits/$sha/pulls" 2>$null | ConvertFrom-Json
-            $prs = @($prs | Where-Object { $_.base.repo.full_name -eq $upstream })
-            if ($LASTEXITCODE -eq 0 -and $prs.Count -gt 0) {
+            $json = gh api "repos/${{ github.repository }}/commits/$sha/pulls"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Pull request lookup failed for $sha"; $json = "[]" }
+            $prs = @($json | ConvertFrom-Json | Where-Object { $_.base.repo.full_name -eq $upstream })
+            if ($prs.Count -gt 0) {
               $pr = $prs[0]
               $state = if ($pr.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
               $status = "[PR #$($pr.number)]($($pr.html_url)) $state"
