@@ -2063,13 +2063,16 @@ public partial class MainWindow : Window
     {
         if (_latestUpdate is { } update && CanInstall(update))
         {
+            if (_launcherUpdating) return;   // Auto Update is already installing this one, or waiting to
+            _launcherUpdating = true;
             CheckLauncherUpdateButton.IsEnabled = false;
             OpenReleaseButton.IsEnabled = false;
             try
             {
                 await _launcherUpdates.DownloadAndApplyUpdateAsync(
                     update,
-                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = msg));
+                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = msg),
+                    beforeInstall: () => WaitUntilLauncherIdleAsync(() => LauncherUpdateStatusText.Text = UpdateWaitingText));
                 Application.Current.Shutdown();
             }
             catch (Exception ex)
@@ -2079,6 +2082,7 @@ public partial class MainWindow : Window
                 LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Status.Danger");
                 CheckLauncherUpdateButton.IsEnabled = true;
                 OpenReleaseButton.IsEnabled = true;
+                EndLauncherUpdate();
             }
             return;
         }
@@ -2090,6 +2094,53 @@ public partial class MainWindow : Window
     /// <summary>"Update Now" installs in place; a release without its zip yet, or a development build, opens the page.</summary>
     private static bool CanInstall(LauncherUpdateResult res) =>
         res.IsUpdateAvailable && !string.IsNullOrWhiteSpace(res.DownloadUrl) && LauncherUpdateService.CanSelfUpdate;
+
+    /// <summary>
+    /// An update is being downloaded, is waiting or is being installed. Only one runs at a time: two would unpack into
+    /// the same temporary folder and swap the same files.
+    /// </summary>
+    private bool _launcherUpdating;
+
+    /// <summary>An update failed: the window is usable again and another update can start.</summary>
+    private void EndLauncherUpdate()
+    {
+        _launcherUpdating = false;
+        IsEnabled = true;
+    }
+
+    private const string UpdateWaitingText = "The update is ready. It installs when the running install or game has finished.";
+
+    /// <summary>
+    /// True while the launcher runs something that closing it would cut off: a download, an install or a build of any
+    /// runner, a configure, or a game it started.
+    /// </summary>
+    private bool LauncherBusy =>
+        Progress.IsIndeterminate || _launchCts != null   // Launch page: Install, Build, Update Source, a running game
+        || _nvidiaBusy || _nvidiaRunning
+        || _cnfBusy || _cnfRunning
+        || _reviBusy || _reviRunning
+        || _foxBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
+
+    /// <summary>
+    /// Returns once nothing is running. An update restarts the launcher, so it waits here: closing the launcher in the
+    /// middle of a build leaves git and cargo running with nobody reading them, and a game loses its log and input.
+    /// </summary>
+    private Task WaitUntilLauncherIdleAsync(Action onWaiting) => Dispatcher.InvokeAsync(async () =>
+    {
+        var told = false;
+        while (LauncherBusy)
+        {
+            if (!told)
+            {
+                told = true;
+                onWaiting();
+            }
+            await Task.Delay(TimeSpan.FromSeconds(1));
+        }
+        // Nothing is running, and nothing can be started any more: the files are swapped and the launcher restarts
+        // within a moment, so a click on Install or Launch in that moment would be cut off.
+        IsEnabled = false;
+    }).Task.Unwrap();
 
     private async Task AutoCheckUpdateAsync()
     {
@@ -2111,6 +2162,8 @@ public partial class MainWindow : Window
                         LauncherUpdateService.LogProblem($"auto update: {res.LatestVersion} has no zip asset yet");
                         return;
                     }
+                    if (_launcherUpdating) return;   // Update Now was clicked first
+                    _launcherUpdating = true;
                     AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
                     AutoUpdateBanner.Visibility = Visibility.Visible;
                     try
@@ -2119,11 +2172,16 @@ public partial class MainWindow : Window
                         {
                             AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {msg}";
                             LauncherUpdateStatusText.Text = msg;
+                        }), beforeInstall: () => WaitUntilLauncherIdleAsync(() =>
+                        {
+                            AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {UpdateWaitingText}";
+                            LauncherUpdateStatusText.Text = UpdateWaitingText;
                         }));
                     }
                     catch
                     {
                         AutoUpdateBanner.Visibility = Visibility.Collapsed;
+                        EndLauncherUpdate();
                         throw;
                     }
                     Application.Current.Shutdown();
