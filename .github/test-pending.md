@@ -8,6 +8,8 @@
 - Vodka folder moved while busy: during a build or a running game the launcher says "Wait until the install, build or game on the Launch page has finished." and moves nothing.
 - Vodka folder moved into a folder that already has a non-empty `cache`, `data` or `mods`: it is refused and nothing moves.
 - Vodka folder moved to a drive root (for example `D:\`): the folders arrive in `D:\cache`, `D:\data`, `D:\mods` and the game finds its saves.
+- Folders page, Darner: the **Darner** section shows the folder `darner.exe` is in, and **Add local folder** and **Move folder** work on that folder. A second section, **Darner saves and mods**, shows `%LOCALAPPDATA%\darner` (the folder the Save and Mods pages show) and can only be opened.
+- Mods page, Gimzzy: a **Gimzzy Mods Folder** row shows `%LOCALAPPDATA%\gimzzylarp\mods` with a red note that Gimzzy does not load mods yet. Open is enabled only when the folder exists. World Smith does not offer Gimzzy.
 
 - Launcher update while busy: with Auto Update on and an update waiting, start an install, a build or a game right after the launcher opens. The banner must say the update is ready and installs when it has finished, and the launcher must restart only after that. **Update Now** waits the same way.
 
