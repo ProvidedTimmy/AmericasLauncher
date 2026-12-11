@@ -24,7 +24,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       # How many draft test releases are kept; older ones are deleted.
-      KEEP_DRAFTS: 5
+      KEEP_DRAFTS: 2
 
     steps:
       - name: Checkout repository
