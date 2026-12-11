@@ -1,0 +1,77 @@
+name: Sync main with upstream
+
+# For forks: keeps the fork's main an exact copy of isaac-btw/AmericasLauncher main. Every run fast-forwards main
+# to upstream's newest commit; it never merges and never rewrites, so a main that has its own commits fails the run
+# instead of being changed.
+#
+# This file lives on the test branch only, like test-release.yml, so main stays an exact copy of upstream.
+# GitHub starts a scheduled workflow only from the repository's default branch: the fork's default branch must be
+# test (Settings > General > Default branch) for the schedule and the Run workflow button to work.
+#
+# Upstream commits that change a file in .github/workflows cannot be pushed with the built-in token. For those, add
+# a repository secret SYNC_TOKEN: a personal access token with the "workflow" scope (classic) or with
+# "Contents: write" and "Workflows: write" on this fork (fine-grained). Without it such a run fails and says so.
+
+on:
+  schedule:
+    # Four times an hour, off the full hour (GitHub delays schedules at busy times).
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Fast-forward main to upstream
+    if: github.repository != 'isaac-btw/AmericasLauncher'
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM: https://github.com/isaac-btw/AmericasLauncher.git
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # Full history, so main can be checked to be an ancestor of upstream.
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags "$UPSTREAM" main
+          old=$(git rev-parse HEAD)
+          new=$(git rev-parse FETCH_HEAD)
+
+          if [ "$old" = "$new" ]; then
+            echo "main is up to date with upstream (${new:0:7})." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if ! git merge-base --is-ancestor "$old" "$new"; then
+            echo "::error::main (${old:0:7}) has commits that upstream does not have. It was not changed: make it a copy of upstream again by hand."
+            exit 1
+          fi
+
+          count=$(git rev-list --count "$old..$new")
+          if ! git push origin "$new:refs/heads/main"; then
+            if git diff --quiet "$old" "$new" -- .github/workflows; then
+              echo "::error::The push to main was refused."
+            else
+              echo "::error::Upstream changed a workflow file, which the built-in token may not push. Add the SYNC_TOKEN secret (see the top of sync-upstream.yml) or press Sync fork on GitHub."
+            fi
+            exit 1
+          fi
+
+          {
+            echo "main: ${old:0:7} -> ${new:0:7} ($count new commit(s) from upstream)"
+            echo
+            git log --format='- %h %s' "$old..$new" | head -n 50
+          } | tee -a "$GITHUB_STEP_SUMMARY"
