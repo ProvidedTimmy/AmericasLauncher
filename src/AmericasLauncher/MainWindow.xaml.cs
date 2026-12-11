@@ -35,6 +35,10 @@ public partial class MainWindow : Window
     // Non-null from the moment Launch is clicked  until the game has exited or was stopped.
     private CancellationTokenSource? _launchCts;
     private RunnerProfile? _launchProfile;
+    /// <summary>An Install, Build or Update Source of the Launch page is running.</summary>
+    private bool _runnerBusy;
+    /// <summary>Stop Game was clicked and the launch has not ended yet.</summary>
+    private bool _stopRequested;
 
     public MainWindow()
     {
@@ -2506,14 +2510,8 @@ public partial class MainWindow : Window
 
     private void SetBusy(bool busy)
     {
-        var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
-        UpdateSourceButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        LaunchButton.IsEnabled = !busy && !missingCustom;
-        RunnerBox.IsEnabled = !busy;
-        Progress.IsIndeterminate = busy;
-        SyncGitCheckButton();
+        _runnerBusy = busy;
+        ApplyRunnerButtons();
     }
 
     /// <summary>Check for updates on a git runner's card: off while a job or a game runs, on again when it ends.</summary>
@@ -2526,15 +2524,45 @@ public partial class MainWindow : Window
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
     private void SetLaunchUi(bool active)
     {
-        var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
         LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";
-        LaunchButton.IsEnabled = active || !missingCustom;   // while active this is the Stop button, so it must stay clickable
-        UpdateSourceButton.IsEnabled = !active && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
-        RunnerBox.IsEnabled = !active;
-        Progress.IsIndeterminate = active;
+        if (active) _stopRequested = false;   // a new launch starts with a clickable Stop
+        ApplyRunnerButtons();
+    }
+
+    /// <summary>
+    /// The one place that enables or disables the buttons, the runner list and the progress bar of the Launch page
+    /// for the git runners. It reads what is really going on (a build, a running game, a Stop that was clicked) and
+    /// never what the controls show, so it gives the same answer whoever calls it: a settings change or a health
+    /// check during a game leaves Stop Game clickable. A page runner keeps its own rules (UpdatePageRunnerUi).
+    /// </summary>
+    private void ApplyRunnerButtons()
+    {
+        var profile = Selected;
+        var idle = !_runnerBusy && _launchCts == null;
+        RunnerBox.IsEnabled = idle;
+        Progress.IsIndeterminate = !idle;
+        if (profile is { IsPageRunner: true })
+        {
+            UpdatePageRunnerUi();   // its own rules; refreshed here so its buttons come back when a game or a build ends
+            return;
+        }
+        var canInstall = idle && profile != null && profile.HealthState != RunnerHealthState.Broken && !IsMissingCustomUrl(profile);
+        UpdateSourceButton.IsEnabled = canInstall;
+        InstallButton.IsEnabled = canInstall;
+        LaunchButton.IsEnabled = LaunchButtonEnabled(profile);
         SyncGitCheckButton();
+    }
+
+    /// <summary>
+    /// Launch Game / Stop Game of a git runner. While a game runs it is the Stop button: clickable until it was
+    /// clicked once. Otherwise it needs an idle page, a link for a custom runner and, for Vodka and VIctory-Bogdy,
+    /// a built exe.
+    /// </summary>
+    private bool LaunchButtonEnabled(RunnerProfile? profile)
+    {
+        if (_launchCts != null) return !_stopRequested;
+        if (_runnerBusy || IsMissingCustomUrl(profile)) return false;
+        return !RunnerService.IsChannelRunner(profile) || (profile != null && _runners.IsInstalled(profile));
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -2543,6 +2571,7 @@ public partial class MainWindow : Window
         _launchCts = null;
         if (_launchProfile?.Id is { } playKey && PlayTimeStop(playKey) is { } played) Log(played);
         _launchProfile = null;
+        _stopRequested = false;
         _runningProcess = null;
         SetLogInputSender(null);
         cts.Dispose();
@@ -2589,7 +2618,8 @@ public partial class MainWindow : Window
         if (cts == null) return;
 
         Log("Stopping...");
-        LaunchButton.IsEnabled = false;   // prevent double clicks until the launch has fully ended
+        _stopRequested = true;   // prevent double clicks until the launch has fully ended
+        ApplyRunnerButtons();
 
         try { cts.Cancel(); } catch (ObjectDisposedException) { }
 
@@ -2637,8 +2667,7 @@ public partial class MainWindow : Window
         if (profile == null)
         {
             RunnerColorLegendText.Text = "Please select a runner";
-            UpdateSourceButton.IsEnabled = false;
-            InstallButton.IsEnabled = false;
+            ApplyRunnerButtons();
             UpdatePageRunnerUi();
             return;
         }
@@ -2659,11 +2688,7 @@ public partial class MainWindow : Window
             _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
         };
 
-        var missingCustom = IsMissingCustomUrl(profile);
-        var enabled = profile.HealthState != RunnerHealthState.Broken && !Progress.IsIndeterminate && !missingCustom;
-        UpdateSourceButton.IsEnabled = enabled;
-        InstallButton.IsEnabled = enabled;
-        LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        ApplyRunnerButtons();
         UpdatePageRunnerUi();   // puts back the git runners' buttons after a page runner was shown
     }
 
