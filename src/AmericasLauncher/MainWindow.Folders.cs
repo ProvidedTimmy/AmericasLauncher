@@ -33,8 +33,8 @@ public partial class MainWindow
             var r = runner;
             var folder = CnfFolderOf(r);
             AddFolderSection(title, folder, CnfBuildInfo(folder),
-                () => { CnfActive = r; UpdateCnfState(); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                () => { CnfActive = r; UpdateCnfState(); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); });
+                () => { if (!CnfCanWorkOn(r)) return; CnfActive = r; UpdateCnfState(); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
+                () => { if (!CnfCanWorkOn(r)) return; CnfActive = r; UpdateCnfState(); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); });
         }
 
         // Darner has two folders, each with its own section, so every button works on the folder its section shows.

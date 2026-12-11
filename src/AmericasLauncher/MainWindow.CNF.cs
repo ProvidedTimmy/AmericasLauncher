@@ -515,11 +515,30 @@ public partial class MainWindow
         return true;
     }
 
-    /// <summary>Opens the given CNF section on the CNF page (as clicking its card does), so Quick Play works in that section.</summary>
-    private void OpenCnfSection(CnfRunner runner)
+    /// <summary>
+    /// True when the CNF page may work on the given version now. While CNF is installing, configuring or running, the
+    /// work in progress reads the shown version for its folder and its tag, so another version must not be shown
+    /// under it: that is refused with a message.
+    /// </summary>
+    private bool CnfCanWorkOn(CnfRunner runner)
     {
-        ShowCnfRunner(runner, clearUpdateUrl: false);
+        if (!_cnfBusy && !_cnfRunning) return true;
+        if (_cnfExpanded && CnfActive == runner) return true;
+        LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    /// <summary>Opens the given CNF section on the CNF page (as clicking its card does), so Quick Play works in that section.</summary>
+    /// <remarks>False, with the CNF page shown, when CNF is busy with another version. The version CNF is busy with is
+    /// shown as it is: its note and its release are not reset under the work in progress.</remarks>
+    private bool OpenCnfSection(CnfRunner runner)
+    {
+        var working = _cnfBusy || _cnfRunning;
+        if (working) CnfNavButton.IsChecked = true;   // the page keeps the version CNF is busy with
+        if (!CnfCanWorkOn(runner)) return false;
+        if (!working) ShowCnfRunner(runner, clearUpdateUrl: false);
         CnfNavButton.IsChecked = true;
+        return true;
     }
 
     /// <summary>A click on a version selects it. Clicking the shown one again keeps it: one version is always selected.</summary>
@@ -896,10 +915,19 @@ public partial class MainWindow
     private async void CnfInstallLast_Click(object sender, RoutedEventArgs e)
     {
         CnfInstallMenu.IsOpen = false;
+        if (_cnfBusy || _cnfRunning) return;
         if (_cnfLatestTag == null || _cnfLatestUrl == null)
         {
-            var found = CnfIsCommunity ? await CommunityFetchLatestAsync() : await CnfFetchLatestAsync();
+            // Busy while the release is looked up: no other version can be shown until the answer is back, so the
+            // release that is found is installed into the version it was asked for.
+            _cnfBusy = true;
+            _cnfNote = "Checking for updates...";
+            UpdateCnfState();
+            bool found;
+            try { found = CnfIsCommunity ? await CommunityFetchLatestAsync() : await CnfFetchLatestAsync(); }
+            finally { _cnfBusy = false; }
             if (!found) { UpdateCnfState(); return; }
+            _cnfNote = null;
         }
         // An installed Windows NVIDIA build of Community CNF-Larp takes the small UPDATE zip. A first install, another
         // build, or a folder that misses the files the update does not carry, takes the FULL zip, and so does an
