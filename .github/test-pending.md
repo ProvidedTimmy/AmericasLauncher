@@ -2,7 +2,12 @@
 
 - Vodka mods: on the Mods page, install World Smith Trainer VI with **Vodka** ticked. The new **Vodka Mods Folder** row must show `%LOCALAPPDATA%\larp\mods` with `worldsmith.dll` in it. Start Vodka: the log must say `Mod worldsmith loaded` and the trainer must open in game.
 - Vodka mods, Clear: **Clear all mods** on the Vodka row empties the folder and World Smith is no longer listed as installed for Vodka.
-- Vodka folder moved (Folders page): the `mods` folder moves with it and the mods still load.
+- Vodka mods, description: the World Smith text on the Mods page names Vodka, also in another language.
+- Vodka folder moved (Folders page, Vodka, **Move folder**), same drive: the `cache`, `data` and `mods` folders are in the new folder, the Save page and the Mods page show the new paths, and the game starts with its saves, its mods and no new shader compile.
+- Vodka folder moved to another drive: a progress window with a percentage, then the same result. Nothing is left in the old folder.
+- Vodka folder moved while busy: during a build or a running game the launcher says "Wait until the install, build or game on the Launch page has finished." and moves nothing.
+- Vodka folder moved into a folder that already has a non-empty `cache`, `data` or `mods`: it is refused and nothing moves.
+- Vodka folder moved to a drive root (for example `D:\`): the folders arrive in `D:\cache`, `D:\data`, `D:\mods` and the game finds its saves.
 
 - Launcher update while busy: with Auto Update on and an update waiting, start an install, a build or a game right after the launcher opens. The banner must say the update is ready and installs when it has finished, and the launcher must restart only after that. **Update Now** waits the same way.
 
