@@ -15,7 +15,7 @@ name: Sync main with upstream
 on:
   schedule:
     # Four times an hour, off the full hour (GitHub delays schedules at busy times).
-    - cron: "7,22,37,52 * * * *"
+    - cron: "3,18,33,48 * * * *"
   workflow_dispatch:
 
 permissions:
