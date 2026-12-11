@@ -1,15 +1,10 @@
 **To test in this build** (not in a pull request yet)
 
-- CNF, Install last: click **Install last** on one runner and click another runner's card straight away. The other card must answer "Wait until CNF has finished." and the download must land in the runner you started with.
-- CNF at startup: the yellow update dots appear, and the CNF page is usable at once with the runner you open staying open.
-- Quick Play while CNF is busy: during a CNF install, configure or game, Check Update, Play and New Setup for a CNF version open the CNF page and say "Wait until CNF has finished." without changing the runner.
-- Quick Play CNF setup, stopped: start a new setup for a CNF version that is not installed, press **Stop** during configure. It must say the setup was not completed. Choose the same version in Quick Play again: configure must run again (no download), and only then "Setup completed."
-- Quick Play CNF setup, offline: start a new setup with no network, go online, then install any CNF runner from the CNF page. No "Setup completed." may appear.
-- Quick Play CNF setup, normal: a setup that runs to the end still says "Setup completed."
-- CNF folder with other letters in its path (for example a folder named `José`): Install and configure must work.
-- Stop Game: start a game from the Launch page, then switch **Review Before Build** in Settings (or delete another runner in Storage). **Stop Game** must stay clickable and stop the game.
+- Vodka mods: on the Mods page, install World Smith Trainer VI with **Vodka** ticked. The new **Vodka Mods Folder** row must show `%LOCALAPPDATA%\larp\mods` with `worldsmith.dll` in it. Start Vodka: the log must say `Mod worldsmith loaded` and the trainer must open in game.
+- Vodka mods, Clear: **Clear all mods** on the Vodka row empties the folder and World Smith is no longer listed as installed for Vodka.
+- Vodka folder moved (Folders page): the `mods` folder moves with it and the mods still load.
+
 - Launcher update while busy: with Auto Update on and an update waiting, start an install, a build or a game right after the launcher opens. The banner must say the update is ready and installs when it has finished, and the launcher must restart only after that. **Update Now** waits the same way.
-- Larpcity and Larp-AMD, latest release: **Check** and **Install last** must offer the newest stable release (Larpcity `v1.2.4` while `v1.2.5-rc.1` is a pre-release). **Install old** still lists the pre-releases.
 
 **Tested in test build 14** (PR #402 is merged, #403 and #404 are open)
 
@@ -23,6 +18,13 @@
 - Darner settings: Save for Series S and Series X.
 - An error in the launcher shows a message and the launcher stays open.
 - Community CNF-Larp: Check and Install read from `larpcity/larp`.
+
+**Not in this build** (test was rebuilt on upstream `main`, which rewrote the CNF page; these fixes no longer apply and are not ported)
+
+- CNF: an install or update stays with the runner it was started for (branch `cnf-install-runner`)
+- Quick Play: CNF setup is completed only when configure finished (branch `quickplay-cnf-setup-result`)
+- Launch: Stop Game stays clickable while the game runs (branch `launch-button-state`)
+- CNF configure with non-ASCII letters in the path, and newest stable release for Larpcity and Larp-AMD: upstream now has its own code for both; check them there.
 
 **Changed upstream**
 
