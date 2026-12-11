@@ -1,4 +1,4 @@
-**To test in this build** (not in a pull request yet)
+**To test in this build** (merged upstream in PR #721; the Vodka mods fix was run in game, the rest has not been run yet)
 
 - Vodka mods: on the Mods page, install World Smith Trainer VI with **Vodka** ticked. The new **Vodka Mods Folder** row must show `%LOCALAPPDATA%\larp\mods` with `worldsmith.dll` in it. Start Vodka: the log must say `Mod worldsmith loaded` and the trainer must open in game.
 - Vodka mods, Clear: **Clear all mods** on the Vodka row empties the folder and World Smith is no longer listed as installed for Vodka.
@@ -10,6 +10,8 @@
 - Vodka folder moved to a drive root (for example `D:\`): the folders arrive in `D:\cache`, `D:\data`, `D:\mods` and the game finds its saves.
 - Folders page, Darner: the **Darner** section shows the folder `darner.exe` is in, and **Add local folder** and **Move folder** work on that folder. A second section, **Darner saves and mods**, shows `%LOCALAPPDATA%\darner` (the folder the Save and Mods pages show) and can only be opened.
 - Mods page, Gimzzy: a **Gimzzy Mods Folder** row shows `%LOCALAPPDATA%\gimzzylarp\mods` with a red note that Gimzzy does not load mods yet. Open is enabled only when the folder exists. World Smith does not offer Gimzzy.
+
+**To test in this build** (not in a pull request yet)
 
 - Launcher update while busy: with Auto Update on and an update waiting, start an install, a build or a game right after the launcher opens. The banner must say the update is ready and installs when it has finished, and the launcher must restart only after that. **Update Now** waits the same way.
 
