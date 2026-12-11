@@ -387,9 +387,9 @@ public partial class MainWindow
             return;
         }
         OpenCnfSection(r);
-        if (CnfFilesPresent)
+        if (CnfFilesPresent && !CnfConfigureIsPending(r))
         {
-            FinishQuickSetupCnf(r);   // already installed: nothing to download or configure
+            FinishQuickSetupCnf(r);   // already installed and configured: nothing to download or configure
             return;
         }
         if (_cnfBusy || _cnfRunning)
@@ -398,7 +398,39 @@ public partial class MainWindow
             return;
         }
         _quickSetupCnf = r;
-        CnfInstallLast_Click(this, new RoutedEventArgs());
+        if (CnfFilesPresent) ConfigureQuickSetupCnf();   // installed, but its configure was stopped or failed: only that is run again
+        else CnfInstallLast_Click(this, new RoutedEventArgs());
+    }
+
+    /// <summary>Runs configure for a CNF version whose files are already there, and ends the setup by its result.</summary>
+    private async void ConfigureQuickSetupCnf()
+    {
+        try
+        {
+            QuickSetupCnfConfiguring();
+            EndQuickSetupCnf(await CnfConfigureAsync());
+        }
+        catch (Exception ex)
+        {
+            _quickSetupCnf = null;
+            CnfLog("ERROR: " + ex.Message);
+        }
+    }
+
+    /// <summary>Ends a Quick Play setup that waited on configure: completed when configure finished, not completed otherwise.</summary>
+    private void EndQuickSetupCnf(bool configured)
+    {
+        if (_quickSetupCnf is not { } quick) return;
+        if (configured) FinishQuickSetupCnf(quick);
+        else FailQuickSetupCnf();
+    }
+
+    /// <summary>Configure was stopped or failed: the setup is not saved, and the user is told how to finish it.</summary>
+    private void FailQuickSetupCnf()
+    {
+        _quickSetupCnf = null;
+        LocBox.Show("The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again.",
+            "Quick Play", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     /// <summary>Called when the CNF configure starts: Original CNF needs its answers from the log, so the user is pointed there.</summary>

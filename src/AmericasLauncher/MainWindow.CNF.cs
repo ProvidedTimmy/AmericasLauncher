@@ -899,7 +899,12 @@ public partial class MainWindow
         if (_cnfLatestTag == null || _cnfLatestUrl == null)
         {
             var found = CnfIsCommunity ? await CommunityFetchLatestAsync() : await CnfFetchLatestAsync();
-            if (!found) { UpdateCnfState(); return; }
+            if (!found)
+            {
+                _quickSetupCnf = null;   // nothing was installed, so no setup waits on a later install
+                UpdateCnfState();
+                return;
+            }
         }
         // An installed Windows NVIDIA build of Community CNF-Larp takes the small UPDATE zip. A first install, another
         // build, or a folder that misses the files the update does not carry, takes the FULL zip, and so does an
@@ -1075,8 +1080,7 @@ public partial class MainWindow
             installed = true;
             CnfLog($"Installed CNF {tag} into {dir}.");
             QuickSetupCnfConfiguring();
-            await CnfConfigureAsync();
-            if (_quickSetupCnf is { } quick) FinishQuickSetupCnf(quick);
+            EndQuickSetupCnf(await CnfConfigureAsync());
         }
         catch (Exception ex)
         {
@@ -1161,18 +1165,43 @@ public partial class MainWindow
     /// passed as -GameDir, so its first question is never asked. Its other questions are answered in the box under the log.
     /// configure.cmd itself is not used: its final pause waits for a key that nobody can press here.
     /// </summary>
-    private async Task CnfConfigureAsync()
+    /// <returns>
+    /// True when configure ran to its end without an error, and when the release has no configure script to run.
+    /// False when it was stopped, failed or could not start.
+    /// </returns>
+    private async Task<bool> CnfConfigureAsync()
+    {
+        // Remembered across restarts: files in the folder do not tell whether configure ever finished.
+        var runner = CnfActive;
+        SetCnfConfigurePending(runner, true);
+        var configured = await CnfRunConfigureAsync();
+        SetCnfConfigurePending(runner, !configured);
+        return configured;
+    }
+
+    private bool CnfConfigureIsPending(CnfRunner runner) =>
+        _config.CnfConfigurePending.Contains(runner.ToString(), StringComparer.OrdinalIgnoreCase);
+
+    private void SetCnfConfigurePending(CnfRunner runner, bool pending)
+    {
+        if (CnfConfigureIsPending(runner) == pending) return;
+        _config.CnfConfigurePending.RemoveAll(name => string.Equals(name, runner.ToString(), StringComparison.OrdinalIgnoreCase));
+        if (pending) _config.CnfConfigurePending.Add(runner.ToString());
+        _configService.Save(_config);
+    }
+
+    private async Task<bool> CnfRunConfigureAsync()
     {
         var ps1 = Path.Combine(CnfFolderPath, "bin", "configure.ps1");
         if (!File.Exists(ps1))
         {
             CnfLog("bin\\configure.ps1 is not in the CNF folder, so nothing was configured.");
-            return;
+            return true;
         }
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
         {
             CnfShowBigWarning("Set the Game Folder in Settings first. configure.cmd asks for it as its first question.");
-            return;
+            return false;
         }
 
         var gameDir = _config.GameFolder.TrimEnd('\\');
@@ -1200,6 +1229,7 @@ public partial class MainWindow
         UpdateCnfState();
         CnfLog("> configure.cmd");
         string? lastShown = null;
+        var configured = false;
         try
         {
             // A finished line goes to the log once. The unfinished line (a question waiting for an answer) is shown in
@@ -1220,6 +1250,7 @@ public partial class MainWindow
                 send => { _cnfSend = send; }, cts.Token, partial: Partial);
             CnfLog($"configure finished with code {code}.");
             if (code == 0 && CnfActive == CnfRunner.Gimzzy) await GimzzyChooseCacheAsync();
+            configured = code == 0;
         }
         catch (OperationCanceledException)
         {
@@ -1240,6 +1271,7 @@ public partial class MainWindow
             UpdateCnfState();
             LoadCnfSettings();
         }
+        return configured;
     }
 
     /// <summary>Shows the question the script is waiting on (empty hides it). Called from the reading thread.</summary>
