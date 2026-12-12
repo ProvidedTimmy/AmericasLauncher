@@ -2575,6 +2575,7 @@ public partial class MainWindow : Window
         SetLogInputSender(null);
         cts.Dispose();
         SetLaunchUi(false);
+        UpdateRunnerLegendAndButtons(Selected);   // the card that is shown may be another one than the game's by now
         DiscordRpcService.ClearBuild();
     }
 
