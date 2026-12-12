@@ -1,7 +1,8 @@
-name: Test Release (draft)
+name: Test Release
 
 # For forks: every push to the test branch builds the launcher the same way release.yml does and puts the zip in
-# a DRAFT release. A draft is only visible to people with write access to the fork, and it creates no tag.
+# a public PRE-RELEASE of the fork, so other contributors can see what is being worked on and what is still
+# pending. It is never marked "latest", and its tag (test-<sha>) is deleted together with the release.
 # This file lives on the test branch only, so main stays an exact copy of upstream and pull request branches
 # stay clean. It never runs in isaac-btw/AmericasLauncher, where release.yml publishes the real releases.
 
@@ -18,13 +19,13 @@ concurrency:
 
 jobs:
   test-release:
-    name: Build draft test release
+    name: Build test release
     if: github.repository != 'isaac-btw/AmericasLauncher'
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      # How many draft test releases are kept; older ones are deleted.
-      KEEP_DRAFTS: 2
+      # How many test releases are kept; older ones are deleted.
+      KEEP_BUILDS: 2
 
     steps:
       - name: Checkout repository
@@ -91,7 +92,7 @@ jobs:
 
           $notes = @(
             "Test build of ``$env:REF_NAME`` at ${{ github.sha }}."
-            "Version shown in the launcher: ``${{ steps.ver.outputs.version }}``. This is a draft: it is not a public release."
+            "Version shown in the launcher: ``${{ steps.ver.outputs.version }}``. This is a test build of work in progress, not an official release. Official releases: https://github.com/isaac-btw/AmericasLauncher/releases"
             ""
             "## Changes in this build"
             ""
@@ -129,31 +130,33 @@ jobs:
           Get-Content notes.md
           exit 0   # a failed lookup above only costs the pull request links, never the build
 
-      # A rerun for the same commit replaces its draft. Only drafts named test-* are ever deleted.
-      - name: Remove older draft test releases
+      # A rerun for the same commit replaces its release. Only releases named test-* that are a pre-release or a
+      # draft are ever deleted, each with its tag.
+      - name: Remove older test releases
         shell: pwsh
         run: |
-          $drafts = gh release list --repo "${{ github.repository }}" --limit 100 --json tagName,isDraft,createdAt |
+          $drafts = gh release list --repo "${{ github.repository }}" --limit 100 --json tagName,isDraft,isPrerelease,createdAt |
             ConvertFrom-Json |
-            Where-Object { $_.isDraft -and $_.tagName -like 'test-*' } |
+            Where-Object { ($_.isDraft -or $_.isPrerelease) -and $_.tagName -like 'test-*' } |
             Sort-Object createdAt -Descending
-          $keep = [int]$env:KEEP_DRAFTS - 1
+          $keep = [int]$env:KEEP_BUILDS - 1
           $n = 0
           foreach ($d in $drafts) {
             if ($d.tagName -ne "${{ steps.ver.outputs.tag }}") {
               $n++
               if ($n -le $keep) { continue }
             }
-            Write-Host "Deleting draft $($d.tagName)"
-            gh release delete $d.tagName --repo "${{ github.repository }}" --yes
+            Write-Host "Deleting test release $($d.tagName)"
+            gh release delete $d.tagName --repo "${{ github.repository }}" --yes --cleanup-tag
           }
 
-      - name: Create draft release
+      - name: Create test release
         shell: pwsh
         run: >
           gh release create "${{ steps.ver.outputs.tag }}" "${{ steps.ver.outputs.zip }}"
           --repo "${{ github.repository }}"
-          --draft
+          --prerelease
+          --latest=false
           --target "${{ github.sha }}"
           --title "Test build ${{ steps.ver.outputs.sha }} (${{ steps.ver.outputs.version }})"
           --notes-file notes.md
