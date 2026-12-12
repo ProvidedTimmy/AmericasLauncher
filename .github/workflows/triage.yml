@@ -1,0 +1,33 @@
+name: Triage
+
+# A new issue or discussion gets its runner and area labels, so posts about the same thing can be found together,
+# and at most one comment: that a newer release is out, the answer from docs/known-issues.md when the post matches
+# an entry there, and a request for the log when a bug report has none. Nothing is closed.
+# The rules are in .github/scripts/triage.js.
+
+on:
+  issues:
+    types: [opened]
+  discussion:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  discussions: write
+
+jobs:
+  triage:
+    name: Label and reply
+    runs-on: ubuntu-latest
+    steps:
+      # Always the default branch: the script and the known issues never come from the post or from a pull request.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/scripts
+            docs
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await require('./.github/scripts/triage.js').onPost({ github, context, core });

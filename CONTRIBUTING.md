@@ -27,3 +27,13 @@ Thank you for helping with Americas Launcher. A few habits keep the work from co
 - A bug or a request is an **issue**; a question is a **Q&A discussion**.
 - When you see a post that is already answered, link the first thread or the [known issues](docs/known-issues.md) page instead of answering it again.
 - An answer that many people need belongs in `docs/known-issues.md`: add it there in a pull request.
+- To have that answer posted on new posts by itself, put a `triage` comment under the entry:
+
+  ```
+  <!-- triage
+  match: exit code 255
+  fixed-in: 3.0.2
+  -->
+  ```
+
+  `match` is a regular expression, tried on the title and the text of each new issue and discussion. Add `where: title` for a subject (such as "ultrawide") instead of an error message, `runner: vodka` to limit the entry to one runner, and `fixed-in` so that an author who already has that release is not told to update. The rules are in `.github/scripts/triage.js`.
