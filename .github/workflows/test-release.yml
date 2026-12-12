@@ -147,8 +147,12 @@ jobs:
               if ($n -le $keep) { continue }
             }
             Write-Host "Deleting test release $($d.tagName)"
-            gh release delete $d.tagName --repo "${{ github.repository }}" --yes --cleanup-tag
+            # A draft has no tag, and asking to delete a tag that does not exist fails.
+            if ($d.isDraft) { gh release delete $d.tagName --repo "${{ github.repository }}" --yes }
+            else { gh release delete $d.tagName --repo "${{ github.repository }}" --yes --cleanup-tag }
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not delete $($d.tagName)" }
           }
+          exit 0   # an old build that could not be removed must not stop the new one
 
       - name: Create test release
         shell: pwsh
