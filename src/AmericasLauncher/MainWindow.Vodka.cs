@@ -355,7 +355,15 @@ public partial class MainWindow
         {
             rows.Children.Clear();
             var dir = VodkaOutputDir(profile);
-            downloadAll.IsEnabled = !busy;
+            // The files are fetched by the source's own get-runtimes.ps1. Without the source the buttons are grey and
+            // the reason is shown, instead of a click that seems to do nothing.
+            var hasSource = File.Exists(Path.Combine(RunnerService.SourceDir(profile), "scripts", "get-runtimes.ps1"));
+            downloadAll.IsEnabled = !busy && hasSource;
+            if (!hasSource)
+            {
+                status.Text = "Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
+                status.Foreground = Themed("Status.Attention");
+            }
             foreach (var runtime in VodkaRuntimes)
             {
                 var installed = dir != null && File.Exists(Path.Combine(dir, runtime.Marker));
@@ -383,7 +391,7 @@ public partial class MainWindow
                     Content = installed ? "Reinstall" : "Install",
                     Style = (Style)FindResource("SecondaryButton"),
                     Padding = new Thickness(12, 4, 12, 4),
-                    IsEnabled = !busy
+                    IsEnabled = !busy && hasSource
                 };
                 var key = runtime.Key;
                 install.Click += async (_, _) => await RunAsync(new[] { key });
