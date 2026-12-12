@@ -47,7 +47,9 @@ public partial class MainWindow
         AddFolderSection("Darner saves and mods", VictoryHome(), null, null, null, addEnabled: false);
 
         // Vodka: its folder (%LOCALAPPDATA%\larp by default). Add local folder is shown but not active yet.
-        AddFolderSection("Vodka", RunnerService.VodkaRootDirectory, null, null, MoveVodkaFolder, addEnabled: false);
+        // Move folder stays active when the folder is gone (deleted by hand, or on a drive that is not there any
+        // more): it is the only way to pick another folder, since Vodka's folder is kept in the settings.
+        AddFolderSection("Vodka", RunnerService.VodkaRootDirectory, null, null, MoveVodkaFolder, addEnabled: false, moveWhenMissing: true);
 
         AddFolderSection("FoxHound", FoxHoundRoot, null,
             () =>
@@ -105,7 +107,8 @@ public partial class MainWindow
         return "Build: " + (m.Success ? m.Value : "unknown");
     }
 
-    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true)
+    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
+        bool moveWhenMissing = false)
     {
         var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
 
@@ -145,7 +148,7 @@ public partial class MainWindow
         }
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));
-        actions.Children.Add(DockButton("Move folder", "\uE8DE", exists && move != null, move));
+        actions.Children.Add(DockButton("Move folder", "\uE8DE", (exists || moveWhenMissing) && move != null, move));
         actions.Children.Add(DockButton("Open folder", "\uE838", exists, () =>
         {
             // The folder may have been deleted since this page was drawn: check again, never start a missing path.
