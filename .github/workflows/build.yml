@@ -12,14 +12,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
-      - name: Build
-        run: dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Release build, CNF settings and localization regressions
+        run: python .github/scripts/check-fix.py . --base origin/main
 
       - name: Publish
         run: >

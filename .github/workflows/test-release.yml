@@ -60,8 +60,13 @@ jobs:
           "tag=test-$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "zip=AmericasLauncher-test-$sha-win-x64.zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Restore dependencies
-        run: dotnet restore src/AmericasLauncher/AmericasLauncher.csproj
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Release build, CNF settings and localization regressions
+        run: python .github/scripts/check-fix.py . --base origin/main
 
       - name: Publish (self-contained, single-file)
         run: >
