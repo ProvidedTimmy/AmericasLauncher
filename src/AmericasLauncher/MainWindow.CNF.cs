@@ -351,10 +351,16 @@ public partial class MainWindow
     private void SetVodkaOnCnf(bool on)
     {
         if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchView == null || LaunchDetailPanel == null) return;
-        if (on == _vodkaOnCnf) return;
+        if (on == _vodkaOnCnf)
+        {
+            if (on) _ = RefreshVersionAsync();
+            return;
+        }
         _vodkaOnCnf = on;
         if (on)
         {
+            VodkaFirstLaunchCard.Visibility = Visibility.Visible;
+            VodkaNoteBorder.Visibility = Visibility.Collapsed;
             LaunchView.Children.Remove(LaunchDetailPanel);
             CnfVodkaHost.Content = LaunchDetailPanel;
             CnfVodkaHost.Visibility = Visibility.Visible;
@@ -372,6 +378,7 @@ public partial class MainWindow
         if (on) _cnfExpanded = false;
         RebuildLaunchList(on ? "vodka" : null);
         UpdateCnfCards();
+        if (on) _ = RefreshVersionAsync();
     }
 
     private void CnfCardCommunity_Click(object sender, RoutedEventArgs e)
@@ -416,7 +423,23 @@ public partial class MainWindow
     /// </summary>
     private void UpdateCnfCards(bool activeHasUpdate = false)
     {
-        if (CnfCardVodka != null) CnfCardVodka.Tag = _vodkaOnCnf ? "Selected" : null;
+        if (CnfCardVodka != null)
+        {
+            CnfCardVodka.Tag = _vodkaOnCnf ? "Selected" : null;
+            var vodkaProfile = _profiles.FirstOrDefault(IsVodka) ?? _launchProfiles.FirstOrDefault(IsVodka);
+            var vodkaInstalled = vodkaProfile != null && _runners.IsInstalled(vodkaProfile);
+            var vodkaUpdate = vodkaInstalled && vodkaProfile?.HealthState == RunnerHealthState.UpdateAvailable;
+            if (CnfCardVodkaTint != null)
+            {
+                if (vodkaInstalled) CnfCardVodkaTint.SetResourceReference(Border.BackgroundProperty, vodkaUpdate ? "Status.Warning" : "Status.Success");
+                else CnfCardVodkaTint.Background = System.Windows.Media.Brushes.Transparent;
+            }
+            if (CnfCardVodkaIcon != null)
+            {
+                CnfCardVodkaIcon.Text = vodkaUpdate ? "\uE895" : vodkaInstalled ? "\uE73E" : "\uE896";
+                CnfCardVodkaIcon.SetResourceReference(TextBlock.ForegroundProperty, vodkaInstalled ? "Text.Heading" : "Text.Muted");
+            }
+        }
         var rows = new (CnfRunner Runner, Button Card, Border Tint, TextBlock Icon)[]
         {
             (CnfRunner.Community, CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
