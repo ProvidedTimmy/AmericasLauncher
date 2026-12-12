@@ -10,4 +10,42 @@
 - While a game runs: open Larp Based, click Vodka, go back to Launch. The big button stays **Stop Game** and stops the game; afterwards the card has its normal buttons.
 - Window at its smallest size (1024x620), FoxHound installed: both button rows and the "Emulator version" line are visible.
 - Another language (for example German): the FoxHound and ReVIctory descriptions, buttons and the F1 tip are translated, and the title follows the selected card.
+- Vodka on a profile where it was never installed (upstream issue #739): open **Launch > Larp Based > Vodka**. **Install Source ▾**, **Check for updates** and **Build** must be shown, and the log must not ask for buttons that are not there. Try it with a not-installed Darner, FoxHound or ReVIctory card selected on Launch before.
 - Launcher update while busy: with Auto Update on and an update waiting, start an install, a build or a game right after the launcher opens. The banner must say the update is ready and installs when it has finished, and the launcher must restart only after that. **Update Now** waits the same way.
+
+**Not started** (none approved yet; updated 2026-12-12 from the app review, the work on `launch-page-runners`, the UI audit and upstream issues and discussions)
+
+From upstream issues and discussions:
+
+- Vodka's buttons cannot all be seen at 300 % display scaling (issue #742)
+- Runtime: **Install** and **Download All** do nothing for some users (discussions #678 and #687)
+- A build fails with "exit code 255" when the system `PATH` has an entry with a stray `"`; the launcher does not say why (issue #693)
+
+From the work on `launch-page-runners`:
+
+- The action row on Launch cannot wrap: at 1024 px width FoxHound's **Settings** is cut off in German and Russian, and VIctory-bogdy's row is cut off in English
+- ReVIctory: **Delete victory.exe in folder** deletes without asking
+- While a runner builds or a game runs, the runner list is locked: FoxHound and ReVIctory cannot be opened, and a running ReVIctory cannot be stopped until the other job ends
+- ReVIctory's gear, FoxHound **Settings** and **Check for updates** can be used while another runner's game runs
+- A profile without game paths at 1024x620: the Launch panel is taller than the window
+- The 11 translated READMEs still describe a FoxHound page and **Open FoxHound**
+- Fork only: the schedule of "Sync main with upstream" has never started a run (manual runs work)
+
+From the UI audit (reported there, not checked again here):
+
+- Gimzzy: **Game Settings** fails on the second open and other cards stop opening after it
+- **Check for updates** on Vodka leaves its button state wrong when the check fails
+- Quick Play with Vodka
+- The collapsed sidebar shows a scrollbar in short windows
+
+From the app review:
+
+- Choose CNF folder renames the picked folder to `CNF-Larp` without asking
+- Storage deletes a runner or a cache on one click
+- Darner Install old uses bundled links that have expired
+- Save, Mods and Settings cut off their right side below about 1125 px width
+- Downloaded files are not checked against a digest
+- Git URLs for runners can carry options; a custom runner URL keeps the old `origin`
+- CNF runner cards work with the mouse only
+- Source files say GPL-2.0-only, `LICENSE` is GPL-3.0
+- CI builds but runs no tests
