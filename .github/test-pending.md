@@ -2,10 +2,11 @@
 
 - Launch, FoxHound and ReVIctory (branch `launch-page-runners`): the sidebar has no FoxHound or ReVIctory entry under Launch; both are cards on the Launch page.
 - FoxHound card, not installed: the big button says **Install** and opens **Install last** / **Install old**. Install last downloads and unpacks it; the status line shows the progress and then "Installed in ...".
-- FoxHound card, installed: **Launch Game** starts `Foxhound.exe`; **Install ▾**, **Check for updates** and **Settings** are in the row beside it. **Settings** (and the gear on the card) opens the FoxHound settings pop-up; change a value, **Save settings**, open it again: the value is kept.
+- FoxHound card, installed: **Launch Game** starts `Foxhound.exe`; **Install ▾** and **Check for updates** are in the row beside it. The gear at the top right of the banner (and the gear on the card) opens the FoxHound settings pop-up; change a value, **Save settings**, open it again: the value is kept.
 - ReVIctory card: **Install last** downloads `victory.exe` into the Game Folder. **Launch Game** starts it, its output appears in the log under the buttons, a line typed in the input box reaches it, and **Stop Game** ends it.
 - ReVIctory gear (top right of the banner, and the gear on the card): **Delete victory.exe in folder** and **Delete everything about ReVIctory** work as before; after either the card shows "Not installed".
 - Cards: click through every card in any order (not-installed ones too). Each card must show its own buttons, version line and status: no missing **Install / Update** on VIctory - SandBar, no grey **Launch Game**.
+- Same layout on every card: each card shows the name with "by ..." beside it, a gear at the top right of the banner, the big button, the row of buttons beside it with **Check for updates**, the version line and the status line, all in the same places. The gear opens that card's own settings or options (Darner: its page).
 - Vodka on Larp Based after a FoxHound or ReVIctory card was selected: the panel shows Vodka's own buttons and status. Back on Launch, the card that was selected before is selected again.
 - While a game runs: open Larp Based, click Vodka, go back to Launch. The big button stays **Stop Game** and stops the game; afterwards the card has its normal buttons.
 - Window at its smallest size (1024x620), FoxHound installed: both button rows and the "Emulator version" line are visible.
@@ -19,14 +20,15 @@ From upstream issues and discussions:
 
 - Vodka's buttons cannot all be seen at 300 % display scaling (issue #742)
 - Runtime: **Install** and **Download All** do nothing for some users (discussions #678 and #687)
+- FoxHound has no button to remove its download; ReVIctory has one (discussion #710)
 - A build fails with "exit code 255" when the system `PATH` has an entry with a stray `"`; the launcher does not say why (issue #693)
 
 From the work on `launch-page-runners`:
 
-- The action row on Launch cannot wrap: at 1024 px width FoxHound's **Settings** is cut off in German and Russian, and VIctory-bogdy's row is cut off in English
+- The action row on Launch cannot wrap: at 1024 px width the row of VIctory-bogdy and Vodka is cut off
 - ReVIctory: **Delete victory.exe in folder** deletes without asking
 - While a runner builds or a game runs, the runner list is locked: FoxHound and ReVIctory cannot be opened, and a running ReVIctory cannot be stopped until the other job ends
-- ReVIctory's gear, FoxHound **Settings** and **Check for updates** can be used while another runner's game runs
+- ReVIctory's gear, FoxHound's gear and **Check for updates** can be used while another runner's game runs
 - A profile without game paths at 1024x620: the Launch panel is taller than the window
 - The 11 translated READMEs still describe a FoxHound page and **Open FoxHound**
 - Fork only: the schedule of "Sync main with upstream" has never started a run (manual runs work)
