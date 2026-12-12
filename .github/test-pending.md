@@ -7,6 +7,9 @@
 - ReVIctory gear (top right of the banner, and the gear on the card): **Delete victory.exe in folder** and **Delete everything about ReVIctory** work as before; after either the card shows "Not installed".
 - Cards: click through every card in any order (not-installed ones too). Each card must show its own buttons, version line and status: no missing **Install / Update** on VIctory - SandBar, no grey **Launch Game**.
 - Same layout on every card: each card shows the name with "by ..." beside it, a gear at the top right of the banner, the big button, the row of buttons beside it with **Check for updates**, the version line and the status line, all in the same places. The gear opens that card's own settings or options (Darner: its page).
+- Window at its smallest size (1024x620), every card, also in German or Russian: no button is cut off (the row of buttons goes to a second line), and the version line and the links under it are visible. The description may lose lines; its tooltip has the full text.
+- Gear on Vodka's banner (Larp Based, Vodka built): opens **Settings > Launch Options** with Vodka in the Runner box.
+- VIctory - SandBar: **Check for updates** is greyed out while a build or a game runs and usable again afterwards.
 - Vodka on Larp Based after a FoxHound or ReVIctory card was selected: the panel shows Vodka's own buttons and status. Back on Launch, the card that was selected before is selected again.
 - While a game runs: open Larp Based, click Vodka, go back to Launch. The big button stays **Stop Game** and stops the game; afterwards the card has its normal buttons.
 - Window at its smallest size (1024x620), FoxHound installed: both button rows and the "Emulator version" line are visible.
@@ -25,7 +28,7 @@ From upstream issues and discussions:
 
 From the work on `launch-page-runners`:
 
-- The action row on Launch cannot wrap: at 1024 px width the row of VIctory-bogdy and Vodka is cut off
+- Vodka on Larp Based at 1024x620: the version line and the GitHub link are cut off, and the Resolution box is too wide
 - ReVIctory: **Delete victory.exe in folder** deletes without asking
 - While a runner builds or a game runs, the runner list is locked: FoxHound and ReVIctory cannot be opened, and a running ReVIctory cannot be stopped until the other job ends
 - ReVIctory's gear, FoxHound's gear and **Check for updates** can be used while another runner's game runs
