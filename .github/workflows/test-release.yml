@@ -1,0 +1,189 @@
+name: Test Release
+
+# For forks: every push to the test branch builds the launcher the same way release.yml does and puts the zip in
+# a public PRE-RELEASE of the fork, so other contributors can see what is being worked on and what is still
+# pending. It is never marked "latest", and its tag (test-<sha>) is deleted together with the release.
+# This file lives on the test branch only, so main stays an exact copy of upstream and pull request branches
+# stay clean. It never runs in isaac-btw/AmericasLauncher, where release.yml publishes the real releases.
+
+on:
+  push:
+    branches: [test]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-release:
+    name: Build test release
+    if: github.repository != 'isaac-btw/AmericasLauncher'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # How many test releases are kept; older ones are deleted.
+      KEEP_BUILDS: 2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Full history, so the release notes can list every commit that upstream main does not have.
+          fetch-depth: 0
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # The test build takes the version of the newest upstream release, so the launcher's own update check
+      # reports "up to date" and does not replace the test build. Falls back to <Version> in the .csproj.
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $base = ""
+          try {
+            $tag = gh api repos/isaac-btw/AmericasLauncher/releases/latest --jq .tag_name
+            if ($LASTEXITCODE -eq 0 -and $tag -match '^[vV]?(\d+\.\d+\.\d+)$') { $base = $Matches[1] }
+          } catch { }
+          if (-not $base) {
+            [xml]$proj = Get-Content src/AmericasLauncher/AmericasLauncher.csproj
+            $base = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
+          }
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          "version=$base-test.${{ github.run_number }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=test-$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "zip=AmericasLauncher-test-$sha-win-x64.zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Release build, CNF settings and localization regressions
+        # Compare with upstream main itself. This fork's main is synced on a schedule and can lag behind
+        # a merge of upstream into this branch, which made upstream's own untranslated text count as new.
+        run: |
+          git fetch --no-tags https://github.com/isaac-btw/AmericasLauncher.git main
+          python .github/scripts/check-fix.py . --base FETCH_HEAD
+
+      - name: Publish (self-contained, single-file)
+        run: >
+          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -o publish
+
+      - name: Zip output
+        run: Compress-Archive -Path publish\* -DestinationPath ${{ steps.ver.outputs.zip }}
+
+      # "Changes" lists what this build adds to upstream main and is still on its way there: the commits after the
+      # one named in .github/test-notes-since (commits that only touch .github, merges and commits upstream main already has are left out), each with the state
+      # of its upstream pull request. A commit whose pull request was merged or closed is left out: it is already
+      # upstream or will not go there. Older commits on this branch are copies of work upstream already has.
+      # Move the marker forward when this branch is cleaned up. "Pending" is .github/test-pending.md.
+      - name: Write release notes
+        shell: pwsh
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $upstream = "isaac-btw/AmericasLauncher"
+          git fetch --no-tags "https://github.com/$upstream.git" main
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch upstream main" }
+          $since = "FETCH_HEAD"
+          if (Test-Path .github/test-notes-since) {
+            $mark = "$(Get-Content .github/test-notes-since -TotalCount 1)".Trim()
+            if ($mark -match '^[0-9a-f]{7,40}$') {
+              git merge-base --is-ancestor $mark HEAD 2>$null
+              if ($LASTEXITCODE -eq 0) { $since = $mark } else { Write-Host "::warning::test-notes-since is not part of this branch: listing every commit" }
+            }
+          }
+          $commits = @(git log --reverse --no-merges --format="%H%x09%s" "$since..HEAD" "^FETCH_HEAD" -- . ":(exclude).github")
+
+          $notes = @(
+            "Test build of ``$env:REF_NAME`` at ${{ github.sha }}."
+            "Version shown in the launcher: ``${{ steps.ver.outputs.version }}``. This is a test build of work in progress, not an official release. Official releases: https://github.com/isaac-btw/AmericasLauncher/releases"
+            ""
+            "## Changes in this build"
+            ""
+          )
+          # Which upstream pull request carries each commit. The commits here are cherry-picks, so their hashes differ
+          # from the ones on the pull request branches: they are matched by subject. One request lists the pull
+          # requests and one more per pull request of this fork's owner lists its commits. (Searching once per commit
+          # ran into the search API's limit of 30 requests a minute.)
+          $owner = "${{ github.repository_owner }}"
+          $bySubject = @{}
+          $json = gh api "repos/$upstream/pulls?state=all&per_page=100"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not list upstream pull requests"; $json = "[]" }
+          $mine = @($json | ConvertFrom-Json | Where-Object { $_.user.login -eq $owner } | Sort-Object number)
+          foreach ($pr in $mine) {
+            $state = if ($pr.merged_at) { "merged" } elseif ($pr.state -eq "open") { "open" } else { "closed, not merged" }
+            $status = "[PR #$($pr.number)]($($pr.html_url)) $state"
+            $bySubject[$pr.title] = $status
+            $json = gh api "repos/$upstream/pulls/$($pr.number)/commits?per_page=100"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not list the commits of #$($pr.number)"; continue }
+            foreach ($commit in @($json | ConvertFrom-Json)) {
+              $bySubject[($commit.commit.message -split "`n")[0].Trim()] = $status   # a later pull request wins
+            }
+          }
+          $listed = 0
+          foreach ($c in $commits) {
+            $sha, $subject = $c -split "`t", 2
+            $status = if ($bySubject.ContainsKey($subject)) { $bySubject[$subject] } else { "not in a pull request yet" }
+            if ($status -match ' merged$| closed, not merged$') { continue }
+            $notes += "- $subject (``$($sha.Substring(0, 7))``): $status"
+            $listed++
+          }
+          if ($listed -eq 0) { $notes += "None. Everything in this build is in upstream main." }
+
+          $notes += @("", "## Pending", "")
+          if (Test-Path .github/test-pending.md) { $notes += Get-Content .github/test-pending.md }
+          else { $notes += "Nothing listed." }
+          $notes | Out-File notes.md -Encoding utf8
+          Get-Content notes.md
+          exit 0   # a failed lookup above only costs the pull request links, never the build
+
+      # A rerun for the same commit replaces its release. Only releases named test-* that are a pre-release or a
+      # draft are ever deleted, each with its tag.
+      - name: Remove older test releases
+        shell: pwsh
+        run: |
+          $drafts = gh release list --repo "${{ github.repository }}" --limit 100 --json tagName,isDraft,isPrerelease,createdAt |
+            ConvertFrom-Json |
+            Where-Object { ($_.isDraft -or $_.isPrerelease) -and $_.tagName -like 'test-*' } |
+            Sort-Object createdAt -Descending
+          $keep = [int]$env:KEEP_BUILDS - 1
+          $n = 0
+          foreach ($d in $drafts) {
+            if ($d.tagName -ne "${{ steps.ver.outputs.tag }}") {
+              $n++
+              if ($n -le $keep) { continue }
+            }
+            Write-Host "Deleting test release $($d.tagName)"
+            # A draft has no tag, and asking to delete a tag that does not exist fails.
+            if ($d.isDraft) { gh release delete $d.tagName --repo "${{ github.repository }}" --yes }
+            else { gh release delete $d.tagName --repo "${{ github.repository }}" --yes --cleanup-tag }
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not delete $($d.tagName)" }
+          }
+          exit 0   # an old build that could not be removed must not stop the new one
+
+      - name: Create test release
+        shell: pwsh
+        run: >
+          gh release create "${{ steps.ver.outputs.tag }}" "${{ steps.ver.outputs.zip }}"
+          --repo "${{ github.repository }}"
+          --prerelease
+          --latest=false
+          --target "${{ github.sha }}"
+          --title "Test build ${{ steps.ver.outputs.sha }} (${{ steps.ver.outputs.version }})"
+          --notes-file notes.md
