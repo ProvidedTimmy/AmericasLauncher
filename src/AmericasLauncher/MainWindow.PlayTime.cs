@@ -51,6 +51,7 @@ public partial class MainWindow
         var now = Stopwatch.GetTimestamp();
         PlayTimeCount(key, now);
         _playRuns.Remove(key);
+        EndSharedPlay(key);
         if (_playRuns.Count == 0) StopPlayTracking();
         SavePlayTime();
         SaveBackupAfterGame();   // the game's last save is backed up a few seconds later (MainWindow.SaveBackup.cs)
