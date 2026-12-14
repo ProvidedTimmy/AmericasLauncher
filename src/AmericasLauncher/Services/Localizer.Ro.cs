@@ -1741,7 +1741,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| Modificările sunt salvate imediat. Jocul citește majoritatea în timp ce rulează.
 Choose a SumoNoir Achievements version to download: ||| Alege o versiune SumoNoir Achievements de descărcat:
-Choose a Vice Mod + Custom Radio version to download: ||| Alege o versiune Vice Mod + Custom Radio de descărcat:
+Choose a Vise Mod + Custom Radio version to download: ||| Alege o versiune Vise Mod + Custom Radio de descărcat:
 Choose the folder that has {0} ||| Alege folderul care are {0}
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Alege folderul părinte al folderului de date, cache sau mod-uri al Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Închide mai întâi Steam, apoi încearcă din nou. Steam rescrie fișierul său de scurtătură cât timp rulează, deci modificarea s-ar pierde.
@@ -1753,8 +1753,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start s-a terminat. Exporturile salvărilor, datele, mod-urile și folderele personalizate au fost păstrate.
 Could not download Kerosene:  ||| Nu s-a putut descărca Kerosene: 
 Could not download Menyoo DX12:  ||| Nu s-a putut descărca Menyoo DX12: 
-Could not download Vice Mod + Custom Radio:  ||| Nu s-a putut descărca Vice Mod + Custom Radio: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Nu s-a putut obține programul de instalare Vice Mod + Custom Radio pentru a-l elimina: 
+Could not download Vise Mod + Custom Radio:  ||| Nu s-a putut descărca Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Nu s-a putut obține programul de instalare Vise Mod + Custom Radio pentru a-l elimina: 
 Could not install SumoNoir Achievements:  ||| Nu s-a putut instala SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| Nu s-a putut muta folderul MiniXS: 
 Could not move the Vodka folder:  ||| Nu s-a putut muta folderul Vodka: 
@@ -1762,17 +1762,17 @@ Could not open the music folder:  ||| Nu s-a putut deschide folderul de muzică:
 Could not open truekeys.ini:  ||| Nu s-a putut deschide truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| Nu s-a putut citi pagina de versiuni SumoNoir Achievements: 
 Could not read the SumoNoir Achievements releases:  ||| Nu s-au putut citi versiunile SumoNoir Achievements: 
-Could not read the Vice Mod + Custom Radio release page:  ||| Nu s-a putut citi pagina de versiuni Vice Mod + Custom Radio: 
-Could not read the Vice Mod + Custom Radio releases:  ||| Nu s-au putut citi versiunile Vice Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Nu s-a putut citi pagina de versiuni Vise Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Nu s-au putut citi versiunile Vise Mod + Custom Radio: 
 Could not start the Kerosene script:  ||| Nu s-a putut porni scriptul Kerosene: 
 Could not start the Menyoo installer:  ||| Nu s-a putut porni programul de instalare Menyoo: 
-Could not start the Vice Mod + Custom Radio installer:  ||| Nu s-a putut porni programul de instalare Vice Mod + Custom Radio: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Nu s-a putut porni programul de instalare Vise Mod + Custom Radio: 
 Delete Achievements.dll from:  ||| Șterge Achievements.dll din: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Descarcă fișierele de runtime pe care le folosește Vodka. "Descarcă tot" pune fiecare fișier lângă vodka.exe.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Activezi modurile pentru Darner? Darner va încărca fiecare DLL din folderul său de mod-uri la următoarea pornire.
 Install Achievements.dll into: ||| Instalează Achievements.dll în:
 Install an older SumoNoir Achievements ||| Instalează o versiune mai veche SumoNoir Achievements
-Install an older Vice Mod + Custom Radio ||| Instalează o versiune mai veche Vice Mod + Custom Radio
+Install an older Vise Mod + Custom Radio ||| Instalează o versiune mai veche Vise Mod + Custom Radio
 Install into the plugins folder of: ||| Instalează în folderul de plugin-uri al:
 Installs on this PC ||| Se instalează pe acest PC
 Kerosene is not installed for any runner. ||| Kerosene nu este instalat pentru niciun runner.
@@ -1780,7 +1780,7 @@ Larp build (not recognised) ||| Build larp (nerecunoscut)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Mută folderul Vodka
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Nu a fost găsită nicio versiune SumoNoir Achievements cu un Achievements.dll.
-No Vice Mod + Custom Radio release with  ||| Nu a fost găsită nicio versiune Vice Mod + Custom Radio cu 
+No Vise Mod + Custom Radio release with  ||| Nu a fost găsită nicio versiune Vise Mod + Custom Radio cu 
 No default builds or caches to remove. Custom folders are kept. ||| Nu există build-uri implicite sau cache-uri de șters. Folderele personalizate sunt păstrate.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Nu a fost găsit niciun runner larp sau Vodka cu exe-ul jocului. Setează mai întâi folderul runnerului (sub butonul lui Play).
 No releases with a Windows zip or exe were found. ||| Nu a fost găsită nicio versiune cu un zip sau exe pentru Windows.
@@ -1877,5 +1877,18 @@ Uninstall Darner from your device. ||| Dezinstalează Darner de pe dispozitiv.
 Uninstall this CNF runner from your device. ||| Dezinstalează acest runner CNF de pe dispozitiv.
 Delete FoxHound's installed files? ||| Ștergi fișierele instalate ale FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| Lansatorul nu a descărcat această copie, așa că nu o șterge.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Vreme mai variată
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Când rulează acest mod, setarea proprie Weather fix a Vodka este dezactivată.
+Weather Settings ||| Setări vreme
+Opens VarIableWeather.ini in the mods folder. ||| Deschide VarIableWeather.ini din folderul de moduri.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Vremea vine în perioade: întâi vremea jocului, apoi vreme instabilă, cu nori, ploaie, tunete și furtuni. Instalarea întreabă pentru ce runner este. Setări vreme editează VarIableWeather.ini (durata perioadelor, variație, uragane).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Apasă F8 în joc ca să deschizi meniul SixM. Alege un server și jucați împreună.
+Host server ||| Găzduiește un server
+Opens the hosting guide. ||| Deschide ghidul de găzduire.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer pentru Larp: vă vedeți, conduceți, luptați și vorbiți împreună. Instalarea întreabă pentru ce runner este. Găzduiește un server explică cum rulezi unul.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

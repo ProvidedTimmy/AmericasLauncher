@@ -1421,7 +1421,7 @@ zh-Hant ||| zh-Hant
 CNF-Larp was copied to  ||| CNF-Larp is gekopieerd naar 
 Changes are saved at once. The game reads most of them while it runs. ||| Wijzigingen worden meteen opgeslagen. Het spel leest de meeste ervan terwijl het draait.
 Choose a SumoNoir Achievements version to download: ||| Kies een SumoNoir Achievements-versie om te downloaden:
-Choose a Vice Mod + Custom Radio version to download: ||| Kies een Vice Mod + Custom Radio-versie om te downloaden:
+Choose a Vise Mod + Custom Radio version to download: ||| Kies een Vise Mod + Custom Radio-versie om te downloaden:
 Choose the folder that has {0} ||| Kies de map die {0} bevat
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Kies de bovenliggende map van de data-, cache- of modsmap van Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Sluit eerst Steam en probeer het opnieuw. Steam herschrijft zijn snelkoppelingsbestand terwijl het draait, dus de wijziging zou verloren gaan.
@@ -1440,8 +1440,8 @@ Could not delete everything:  ||| Niet alles kon worden verwijderd:
 Could not delete victory.exe:  ||| victory.exe kon niet worden verwijderd: 
 Could not download Kerosene:  ||| Kerosene kon niet worden gedownload: 
 Could not download Menyoo DX12:  ||| Menyoo DX12 kon niet worden gedownload: 
-Could not download Vice Mod + Custom Radio:  ||| Vice Mod + Custom Radio kon niet worden gedownload: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Het installatieprogramma van Vice Mod + Custom Radio kon niet worden opgehaald om het te verwijderen: 
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio kon niet worden gedownload: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Het installatieprogramma van Vise Mod + Custom Radio kon niet worden opgehaald om het te verwijderen: 
 Could not install SumoNoir Achievements:  ||| SumoNoir Achievements kon niet worden geïnstalleerd: 
 Could not install World Smith Trainer VI:  ||| World Smith Trainer VI kon niet worden geïnstalleerd: 
 Could not load the other releases from the release page:  ||| De andere releases konden niet van de releasepagina worden geladen: 
@@ -1458,15 +1458,15 @@ Could not open the music folder:  ||| De muziekmap kon niet worden geopend:
 Could not open truekeys.ini:  ||| truekeys.ini kon niet worden geopend: 
 Could not read the SumoNoir Achievements release page:  ||| De releasepagina van SumoNoir Achievements kon niet worden gelezen: 
 Could not read the SumoNoir Achievements releases:  ||| De releases van SumoNoir Achievements konden niet worden gelezen: 
-Could not read the Vice Mod + Custom Radio release page:  ||| De releasepagina van Vice Mod + Custom Radio kon niet worden gelezen: 
-Could not read the Vice Mod + Custom Radio releases:  ||| De releases van Vice Mod + Custom Radio konden niet worden gelezen: 
+Could not read the Vise Mod + Custom Radio release page:  ||| De releasepagina van Vise Mod + Custom Radio kon niet worden gelezen: 
+Could not read the Vise Mod + Custom Radio releases:  ||| De releases van Vise Mod + Custom Radio konden niet worden gelezen: 
 Could not read the World Smith Trainer VI release page:  ||| De releasepagina van World Smith Trainer VI kon niet worden gelezen: 
 Could not read the World Smith Trainer VI releases:  ||| De releases van World Smith Trainer VI konden niet worden gelezen: 
 Could not rename the folder to CNF-Larp:  ||| De map kon niet worden hernoemd naar CNF-Larp: 
 Could not start darner.exe:  ||| darner.exe kon niet worden gestart: 
 Could not start the Kerosene script:  ||| Het Kerosene-script kon niet worden gestart: 
 Could not start the Menyoo installer:  ||| Het Menyoo-installatieprogramma kon niet worden gestart: 
-Could not start the Vice Mod + Custom Radio installer:  ||| Het installatieprogramma van Vice Mod + Custom Radio kon niet worden gestart: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Het installatieprogramma van Vise Mod + Custom Radio kon niet worden gestart: 
 Delete Achievements.dll from:  ||| Achievements.dll verwijderen uit: 
 Delete everything in the mods folder of  ||| Alles verwijderen in de modsmap van 
 Delete worldsmith.dll from:  ||| worldsmith.dll verwijderen uit: 
@@ -1474,7 +1474,7 @@ Download the runtime files that Vodka uses. "Download all" puts every file next 
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Mods voor Darner inschakelen? Darner laadt bij de volgende start elke DLL in zijn modsmap.
 Install Achievements.dll into: ||| Achievements.dll installeren in:
 Install an older SumoNoir Achievements ||| Een oudere SumoNoir Achievements installeren
-Install an older Vice Mod + Custom Radio ||| Een oudere Vice Mod + Custom Radio installeren
+Install an older Vise Mod + Custom Radio ||| Een oudere Vise Mod + Custom Radio installeren
 Install into the plugins folder of: ||| Installeren in de pluginsmap van:
 Installs on this PC ||| Geïnstalleerd op deze pc
 Kerosene is not installed for any runner. ||| Kerosene is voor geen enkele runner geïnstalleerd.
@@ -1482,7 +1482,7 @@ Larp build (not recognised) ||| Larp-build (niet herkend)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Vodka-map verplaatsen
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Er is geen SumoNoir Achievements-release met een Achievements.dll gevonden.
-No Vice Mod + Custom Radio release with  ||| Geen Vice Mod + Custom Radio-release met 
+No Vise Mod + Custom Radio release with  ||| Geen Vise Mod + Custom Radio-release met 
 No default builds or caches to remove. Custom folders are kept. ||| Geen standaardbuilds of caches om te verwijderen. Aangepaste mappen blijven bewaard.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Geen larp- of Vodka-runner met zijn spel-exe gevonden. Stel eerst de map van de runner in (onder de knop Play).
 No releases with a Windows zip or exe were found. ||| Er zijn geen releases met een Windows-zip of exe gevonden.
@@ -1631,5 +1631,18 @@ Uninstall Darner from your device. ||| Verwijder Darner van je apparaat.
 Uninstall this CNF runner from your device. ||| Verwijder deze CNF-runner van je apparaat.
 Delete FoxHound's installed files? ||| De geïnstalleerde bestanden van FoxHound verwijderen?
 The launcher did not download this copy, so it does not delete it. ||| De launcher heeft deze kopie niet gedownload en verwijdert die daarom niet.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Gevarieerder weer
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Wanneer deze mod draait, wordt de eigen Weather fix-instelling van Vodka uitgeschakeld.
+Weather Settings ||| Weerinstellingen
+Opens VarIableWeather.ini in the mods folder. ||| Opent VarIableWeather.ini in de modmap.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Het weer komt in periodes: eerst het weer van het spel, daarna onrustig weer met wolken, regen, donder en stormen. Installeren vraagt voor welke runner het is. Weerinstellingen bewerkt VarIableWeather.ini (duur van periodes, variatie, orkanen).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Druk in het spel op F8 om het SixM-menu te openen. Kies een server om samen te spelen.
+Host server ||| Server hosten
+Opens the hosting guide. ||| Opent de hostinggids.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer voor Larp: elkaar zien, rijden, vechten en samen praten. Installeren vraagt voor welke runner het is. Server hosten legt uit hoe je een server draait.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

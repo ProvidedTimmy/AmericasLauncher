@@ -1503,7 +1503,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| 更改会立即保存。游戏运行时会读取其中大部分内容。
 Choose a SumoNoir Achievements version to download: ||| 选择要下载的 SumoNoir Achievements 版本：
-Choose a Vice Mod + Custom Radio version to download: ||| 选择要下载的 Vice Mod + Custom Radio 版本：
+Choose a Vise Mod + Custom Radio version to download: ||| 选择要下载的 Vise Mod + Custom Radio 版本：
 Choose the folder that has {0} ||| 选择包含 {0} 的文件夹
 Choose the parent folder of Vodka's data, cache or mods folder. ||| 选择 Vodka 数据、缓存或模组文件夹的上级文件夹。
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| 请先关闭 Steam，然后重试。Steam 运行时会重写其快捷方式文件，因此更改会丢失。
@@ -1515,8 +1515,8 @@ Cool Start ||| 冷启动
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| 冷启动已完成。你的存档导出、数据、模组和自定义文件夹已保留。
 Could not download Kerosene:  ||| 无法下载 Kerosene: 
 Could not download Menyoo DX12:  ||| 无法下载 Menyoo DX12: 
-Could not download Vice Mod + Custom Radio:  ||| 无法下载 Vice Mod + Custom Radio: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| 无法获取 Vice Mod + Custom Radio 安装程序以进行移除: 
+Could not download Vise Mod + Custom Radio:  ||| 无法下载 Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| 无法获取 Vise Mod + Custom Radio 安装程序以进行移除: 
 Could not install SumoNoir Achievements:  ||| 无法安装 SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| 无法移动 MiniXS 文件夹: 
 Could not move the Vodka folder:  ||| 无法移动 Vodka 文件夹: 
@@ -1524,17 +1524,17 @@ Could not open the music folder:  ||| 无法打开音乐文件夹:
 Could not open truekeys.ini:  ||| 无法打开 truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| 无法读取 SumoNoir Achievements 发布页面: 
 Could not read the SumoNoir Achievements releases:  ||| 无法读取 SumoNoir Achievements 版本: 
-Could not read the Vice Mod + Custom Radio release page:  ||| 无法读取 Vice Mod + Custom Radio 发布页面: 
-Could not read the Vice Mod + Custom Radio releases:  ||| 无法读取 Vice Mod + Custom Radio 版本: 
+Could not read the Vise Mod + Custom Radio release page:  ||| 无法读取 Vise Mod + Custom Radio 发布页面: 
+Could not read the Vise Mod + Custom Radio releases:  ||| 无法读取 Vise Mod + Custom Radio 版本: 
 Could not start the Kerosene script:  ||| 无法启动 Kerosene 脚本: 
 Could not start the Menyoo installer:  ||| 无法启动 Menyoo 安装程序: 
-Could not start the Vice Mod + Custom Radio installer:  ||| 无法启动 Vice Mod + Custom Radio 安装程序: 
+Could not start the Vise Mod + Custom Radio installer:  ||| 无法启动 Vise Mod + Custom Radio 安装程序: 
 Delete Achievements.dll from:  ||| 从以下位置删除 Achievements.dll: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下载 Vodka 使用的运行时文件。“全部下载”会将每个文件放到 vodka.exe 旁边。
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| 要为 Darner 启用模组吗? Darner 下次启动时将加载其模组文件夹中的每个 DLL。
 Install Achievements.dll into: ||| 将 Achievements.dll 安装到:
 Install an older SumoNoir Achievements ||| 安装较旧的 SumoNoir Achievements
-Install an older Vice Mod + Custom Radio ||| 安装较旧的 Vice Mod + Custom Radio
+Install an older Vise Mod + Custom Radio ||| 安装较旧的 Vise Mod + Custom Radio
 Install into the plugins folder of: ||| 安装到以下位置的 plugins 文件夹:
 Installs on this PC ||| 安装在此电脑上
 Kerosene is not installed for any runner. ||| Kerosene 未为任何运行器安装。
@@ -1542,7 +1542,7 @@ Larp build (not recognised) ||| Larp 构建（无法识别）
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| 移动 Vodka 文件夹
 No SumoNoir Achievements release with an Achievements.dll was found. ||| 未找到包含 Achievements.dll 的 SumoNoir Achievements 版本。
-No Vice Mod + Custom Radio release with  ||| 未找到包含以下内容的 Vice Mod + Custom Radio 版本: 
+No Vise Mod + Custom Radio release with  ||| 未找到包含以下内容的 Vise Mod + Custom Radio 版本: 
 No default builds or caches to remove. Custom folders are kept. ||| 没有可删除的默认构建或缓存。自定义文件夹会保留。
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 未找到带游戏 exe 的 larp 或 Vodka 运行器。请先设置运行器的文件夹（在其“运行”按钮下）。
 No releases with a Windows zip or exe were found. ||| 未找到包含 Windows zip 或 exe 的版本。
@@ -1639,5 +1639,18 @@ Uninstall Darner from your device. ||| 从你的设备上卸载 Darner。
 Uninstall this CNF runner from your device. ||| 从你的设备上卸载此 CNF 运行器。
 Delete FoxHound's installed files? ||| 删除 FoxHound 的已安装文件？
 The launcher did not download this copy, so it does not delete it. ||| 此副本不是启动器下载的，因此不会删除。
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| 更多样的天气
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| 运行此模组时，Vodka 自带的 Weather fix 设置会被关闭。
+Weather Settings ||| 天气设置
+Opens VarIableWeather.ini in the mods folder. ||| 在模组文件夹中打开 VarIableWeather.ini。
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| 天气以时段出现：先是游戏自带的天气，然后是多云、降雨、雷暴和风暴的多变天气。安装时会询问用于哪个运行器。天气设置用于编辑 VarIableWeather.ini（时段长度、变化程度、飓风）。
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| 在游戏中按 F8 打开 SixM 菜单。选择一个服务器一起游戏。
+Host server ||| 托管服务器
+Opens the hosting guide. ||| 打开托管指南。
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人游戏：彼此可见，一起驾驶、战斗和语音聊天。安装时会询问用于哪个运行器。托管服务器说明如何运行服务器。
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

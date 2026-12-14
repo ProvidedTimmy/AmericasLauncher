@@ -1512,7 +1512,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| Les modifications sont enregistrées immédiatement. Le jeu lit la plupart d'entre elles pendant son exécution.
 Choose a SumoNoir Achievements version to download: ||| Choisissez une version de SumoNoir Achievements à télécharger :
-Choose a Vice Mod + Custom Radio version to download: ||| Choisissez une version de Vice Mod + Custom Radio à télécharger :
+Choose a Vise Mod + Custom Radio version to download: ||| Choisissez une version de Vise Mod + Custom Radio à télécharger :
 Choose the folder that has {0} ||| Choisissez le dossier qui contient {0}
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Choisissez le dossier parent du dossier de données, de cache ou de mods de Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Fermez Steam d'abord, puis réessayez. Steam réécrit son fichier de raccourci pendant son exécution, la modification serait perdue.
@@ -1524,8 +1524,8 @@ Cool Start ||| Démarrage à froid
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Démarrage à froid terminé. Vos exports de sauvegarde, données, mods et dossiers personnalisés ont été conservés.
 Could not download Kerosene:  ||| Impossible de télécharger Kerosene : 
 Could not download Menyoo DX12:  ||| Impossible de télécharger Menyoo DX12 : 
-Could not download Vice Mod + Custom Radio:  ||| Impossible de télécharger Vice Mod + Custom Radio : 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Impossible d'obtenir l'installateur de Vice Mod + Custom Radio pour le supprimer : 
+Could not download Vise Mod + Custom Radio:  ||| Impossible de télécharger Vise Mod + Custom Radio : 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Impossible d'obtenir l'installateur de Vise Mod + Custom Radio pour le supprimer : 
 Could not install SumoNoir Achievements:  ||| Impossible d'installer SumoNoir Achievements : 
 Could not move the MiniXS folder:  ||| Impossible de déplacer le dossier MiniXS : 
 Could not move the Vodka folder:  ||| Impossible de déplacer le dossier Vodka : 
@@ -1533,17 +1533,17 @@ Could not open the music folder:  ||| Impossible d'ouvrir le dossier de musique 
 Could not open truekeys.ini:  ||| Impossible d'ouvrir truekeys.ini : 
 Could not read the SumoNoir Achievements release page:  ||| Impossible de lire la page des versions de SumoNoir Achievements : 
 Could not read the SumoNoir Achievements releases:  ||| Impossible de lire les versions de SumoNoir Achievements : 
-Could not read the Vice Mod + Custom Radio release page:  ||| Impossible de lire la page des versions de Vice Mod + Custom Radio : 
-Could not read the Vice Mod + Custom Radio releases:  ||| Impossible de lire les versions de Vice Mod + Custom Radio : 
+Could not read the Vise Mod + Custom Radio release page:  ||| Impossible de lire la page des versions de Vise Mod + Custom Radio : 
+Could not read the Vise Mod + Custom Radio releases:  ||| Impossible de lire les versions de Vise Mod + Custom Radio : 
 Could not start the Kerosene script:  ||| Impossible de lancer le script Kerosene : 
 Could not start the Menyoo installer:  ||| Impossible de lancer l'installateur de Menyoo : 
-Could not start the Vice Mod + Custom Radio installer:  ||| Impossible de lancer l'installateur de Vice Mod + Custom Radio : 
+Could not start the Vise Mod + Custom Radio installer:  ||| Impossible de lancer l'installateur de Vise Mod + Custom Radio : 
 Delete Achievements.dll from:  ||| Supprimer Achievements.dll de : 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Téléchargez les fichiers d'exécution utilisés par Vodka. « Tout télécharger » place chaque fichier à côté de vodka.exe.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Activer les mods pour Darner ? Darner chargera toutes les DLL de son dossier mods au prochain démarrage.
 Install Achievements.dll into: ||| Installer Achievements.dll dans :
 Install an older SumoNoir Achievements ||| Installer une version plus ancienne de SumoNoir Achievements
-Install an older Vice Mod + Custom Radio ||| Installer une version plus ancienne de Vice Mod + Custom Radio
+Install an older Vise Mod + Custom Radio ||| Installer une version plus ancienne de Vise Mod + Custom Radio
 Install into the plugins folder of: ||| Installer dans le dossier plugins de :
 Installs on this PC ||| Installé sur ce PC
 Kerosene is not installed for any runner. ||| Kerosene n'est installé pour aucun runner.
@@ -1551,7 +1551,7 @@ Larp build (not recognised) ||| Build larp (non reconnu)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Déplacer le dossier Vodka
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Aucune version de SumoNoir Achievements contenant un Achievements.dll n'a été trouvée.
-No Vice Mod + Custom Radio release with  ||| Aucune version de Vice Mod + Custom Radio avec 
+No Vise Mod + Custom Radio release with  ||| Aucune version de Vise Mod + Custom Radio avec 
 No default builds or caches to remove. Custom folders are kept. ||| Aucune build ou cache par défaut à supprimer. Les dossiers personnalisés sont conservés.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Aucun runner larp ou Vodka avec son exe de jeu n'a été trouvé. Définissez d'abord le dossier du runner (sous son bouton Jouer).
 No releases with a Windows zip or exe were found. ||| Aucune version avec un zip ou un exe Windows n'a été trouvée.
@@ -1648,5 +1648,18 @@ Uninstall Darner from your device. ||| Désinstaller Darner de votre appareil.
 Uninstall this CNF runner from your device. ||| Désinstaller ce runner CNF de votre appareil.
 Delete FoxHound's installed files? ||| Supprimer les fichiers installés de FoxHound ?
 The launcher did not download this copy, so it does not delete it. ||| Le lanceur n'a pas téléchargé cette copie, il ne la supprime donc pas.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Une météo plus variée
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quand ce mod tourne, l'option Weather fix propre à Vodka est désactivée.
+Weather Settings ||| Paramètres météo
+Opens VarIableWeather.ini in the mods folder. ||| Ouvre VarIableWeather.ini dans le dossier des mods.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| La météo vient par périodes : d'abord la météo du jeu, puis une météo instable faite de nuages, pluie, tonnerre et orages. L'installation demande pour quel runner elle est. Paramètres météo modifie VarIableWeather.ini (durée des périodes, variance, ouragans).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Appuyez sur F8 dans le jeu pour ouvrir le menu SixM. Choisissez un serveur pour jouer ensemble.
+Host server ||| Héberger un serveur
+Opens the hosting guide. ||| Ouvre le guide d'hébergement.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijoueur pour Larp : se voir, conduire, combattre et discuter ensemble. L'installation demande pour quel runner elle est. Héberger un serveur explique comment en lancer un.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

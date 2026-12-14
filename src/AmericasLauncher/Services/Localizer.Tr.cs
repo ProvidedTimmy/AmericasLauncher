@@ -1502,7 +1502,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| Değişiklikler hemen kaydedilir. Oyun çalışırken çoğunu okur.
 Choose a SumoNoir Achievements version to download: ||| İndirilecek bir SumoNoir Achievements sürümü seçin:
-Choose a Vice Mod + Custom Radio version to download: ||| İndirilecek bir Vice Mod + Custom Radio sürümü seçin:
+Choose a Vise Mod + Custom Radio version to download: ||| İndirilecek bir Vise Mod + Custom Radio sürümü seçin:
 Choose the folder that has {0} ||| {0} içeren klasörü seçin
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Vodka'nın veri, önbellek veya mod klasörünün üst klasörünü seçin.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Önce Steam'i kapatın, sonra tekrar deneyin. Steam çalışırken kısayol dosyasını yeniden yazar, değişiklik kaybolur.
@@ -1514,8 +1514,8 @@ Cool Start ||| Temiz Başlangıç
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Temiz Başlangıç tamamlandı. Kayıt dışa aktarımlarınız, veriler, modlar ve özel klasörleriniz korundu.
 Could not download Kerosene:  ||| Kerosene indirilemedi: 
 Could not download Menyoo DX12:  ||| Menyoo DX12 indirilemedi: 
-Could not download Vice Mod + Custom Radio:  ||| Vice Mod + Custom Radio indirilemedi: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Kaldırmak için Vice Mod + Custom Radio kurucusu alınamadı: 
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio indirilemedi: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Kaldırmak için Vise Mod + Custom Radio kurucusu alınamadı: 
 Could not install SumoNoir Achievements:  ||| SumoNoir Achievements kurulamadı: 
 Could not move the MiniXS folder:  ||| MiniXS klasörü taşınamadı: 
 Could not move the Vodka folder:  ||| Vodka klasörü taşınamadı: 
@@ -1523,17 +1523,17 @@ Could not open the music folder:  ||| Müzik klasörü açılamadı:
 Could not open truekeys.ini:  ||| truekeys.ini açılamadı: 
 Could not read the SumoNoir Achievements release page:  ||| SumoNoir Achievements sürüm sayfası okunamadı: 
 Could not read the SumoNoir Achievements releases:  ||| SumoNoir Achievements sürümleri okunamadı: 
-Could not read the Vice Mod + Custom Radio release page:  ||| Vice Mod + Custom Radio sürüm sayfası okunamadı: 
-Could not read the Vice Mod + Custom Radio releases:  ||| Vice Mod + Custom Radio sürümleri okunamadı: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Vise Mod + Custom Radio sürüm sayfası okunamadı: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Vise Mod + Custom Radio sürümleri okunamadı: 
 Could not start the Kerosene script:  ||| Kerosene betiği başlatılamadı: 
 Could not start the Menyoo installer:  ||| Menyoo kurucusu başlatılamadı: 
-Could not start the Vice Mod + Custom Radio installer:  ||| Vice Mod + Custom Radio kurucusu başlatılamadı: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Vise Mod + Custom Radio kurucusu başlatılamadı: 
 Delete Achievements.dll from:  ||| Achievements.dll şuradan silinsin: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Vodka'nın kullandığı çalışma zamanı dosyalarını indirin. "Tümünü indir" her dosyayı vodka.exe'nin yanına koyar.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Darner için modlar etkinleştirilsin mi? Darner, bir sonraki başlatılışında mod klasöründeki her DLL'i yükleyecek.
 Install Achievements.dll into: ||| Achievements.dll şuraya kurulsun:
 Install an older SumoNoir Achievements ||| Daha eski bir SumoNoir Achievements kur
-Install an older Vice Mod + Custom Radio ||| Daha eski bir Vice Mod + Custom Radio kur
+Install an older Vise Mod + Custom Radio ||| Daha eski bir Vise Mod + Custom Radio kur
 Install into the plugins folder of: ||| Şunun plugins klasörüne kurun:
 Installs on this PC ||| Bu PC'ye kurulur
 Kerosene is not installed for any runner. ||| Kerosene hiçbir runner için kurulu değil.
@@ -1541,7 +1541,7 @@ Larp build (not recognised) ||| Larp derlemesi (tanınmadı)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Vodka klasörünü taşı
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Achievements.dll içeren bir SumoNoir Achievements sürümü bulunamadı.
-No Vice Mod + Custom Radio release with  ||| Şunu içeren bir Vice Mod + Custom Radio sürümü bulunamadı: 
+No Vise Mod + Custom Radio release with  ||| Şunu içeren bir Vise Mod + Custom Radio sürümü bulunamadı: 
 No default builds or caches to remove. Custom folders are kept. ||| Silinecek varsayılan derleme veya önbellek yok. Özel klasörler korunur.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Oyun exe'si olan bir larp veya Vodka runner'ı bulunamadı. Önce runner'ın klasörünü ayarlayın (Oyna düğmesinin altında).
 No releases with a Windows zip or exe were found. ||| Windows zip veya exe içeren sürüm bulunamadı.
@@ -1638,5 +1638,18 @@ Uninstall Darner from your device. ||| Darner'ı cihazınızdan kaldırın.
 Uninstall this CNF runner from your device. ||| Bu CNF çalıştırıcısını cihazınızdan kaldırın.
 Delete FoxHound's installed files? ||| FoxHound'un kurulu dosyaları silinsin mi?
 The launcher did not download this copy, so it does not delete it. ||| Bu kopyayı başlatıcı indirmedi, bu yüzden silmiyor.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Daha çeşitli hava durumu
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Bu mod çalıştığında Vodka'nın kendi Weather fix ayarı kapatılır.
+Weather Settings ||| Hava durumu ayarları
+Opens VarIableWeather.ini in the mods folder. ||| Mod klasöründeki VarIableWeather.ini dosyasını açar.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Hava durumu dönemler halinde gelir: önce oyunun kendi havası, ardından bulutlu, yağmurlu, gök gürültülü ve fırtınalı değişken hava. Kurulum hangi runner için olduğunu sorar. Hava durumu ayarları VarIableWeather.ini dosyasını düzenler (dönem uzunluğu, değişkenlik, kasırgalar).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Oyunda SixM menüsünü açmak için F8'e bas. Birlikte oynamak için bir sunucu seç.
+Host server ||| Sunucu barındır
+Opens the hosting guide. ||| Barındırma rehberini açar.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp için çok oyunculu mod: birbirinizi görün, araç kullanın, savaşın ve birlikte konuşun. Kurulum hangi runner için olduğunu sorar. Sunucu barındır, bir sunucunun nasıl çalıştırılacağını anlatır.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }
