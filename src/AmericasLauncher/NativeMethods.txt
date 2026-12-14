@@ -20,6 +20,7 @@ CreateFileW
 FILE_DISPOSITION_INFO
 FILE_DISPOSITION_INFO_EX
 FILE_ACCESS_RIGHTS
-DeviceIoControl
-FSCTL_SET_REPARSE_POINT
-IO_REPARSE_TAG_MOUNT_POINT
+OpenProcess
+QueryFullProcessImageName
+GetExitCodeProcess
+TerminateProcess

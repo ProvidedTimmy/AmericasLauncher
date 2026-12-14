@@ -58,11 +58,10 @@ public partial class MainWindow
     /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
     private bool AutoSaveHasBackup()
     {
-        var isShared = _sharedSaves.Protection();
         foreach (var label in AutoSaveAllLabels)
         {
             var saves = AutoSaveSavesFolder(label);
-            if (saves != null && Directory.Exists(AutoSaveBackupPath(saves)) && !isShared(saves)) return true;
+            if (saves != null && Directory.Exists(AutoSaveBackupPath(saves))) return true;
         }
         return false;
     }
@@ -151,6 +150,7 @@ public partial class MainWindow
             if (installed.TryGetValue(AutoSaveAmd, out var ca) && ca == save.Name) runners.Add(AutoSaveAmd);
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
         }).ToList();
+        FilterSaves();
         if (selected != null)
             AutoSaveListBox.SelectedItem = AutoSaveListBox.Items.Cast<AutoSaveItem>()
                 .FirstOrDefault(item => item.Url == selected.Url);
@@ -176,7 +176,6 @@ public partial class MainWindow
 
         // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
         var made = new List<string>();
-        var isShared = _sharedSaves.Protection();
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         try
@@ -184,7 +183,7 @@ public partial class MainWindow
             foreach (var label in AutoSaveAllLabels)
             {
                 var saves = AutoSaveSavesFolder(label);
-                if (saves == null || isShared(saves)) continue;
+                if (saves == null) continue;
                 var backup = AutoSaveBackupPath(saves);
                 if (Directory.Exists(backup)) continue;
                 await Task.Run(() => CopyAutoSaveBackup(saves, backup));
@@ -255,12 +254,6 @@ public partial class MainWindow
         if (communityBox.IsChecked == true) targets.Add(AutoSaveCommunity);
         if (amdBox.IsChecked == true) targets.Add(AutoSaveAmd);
         if (gimzzyBox.IsChecked == true) targets.Add(AutoSaveGimzzy);
-        isShared = _sharedSaves.Protection();
-        if (targets.Any(label => AutoSaveSavesFolder(label) is { } path && isShared(path)))
-        {
-            LocBox.Show("Auto Save cannot replace a shared saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
         var missing = targets.Where(t => AutoSaveSavesFolder(t) == null).ToList();
         if (missing.Count > 0)
         {
@@ -365,11 +358,10 @@ public partial class MainWindow
         if (!CanModifyAutoSaves("Re-Save")) return;
         if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
         var backups = new List<(string Label, string Saves, string Backup)>();
-        var isShared = _sharedSaves.Protection();
         foreach (var label in AutoSaveAllLabels)
         {
             var saves = AutoSaveSavesFolder(label);
-            if (saves == null || isShared(saves)) continue;
+            if (saves == null) continue;
             var backup = AutoSaveBackupPath(saves);
             if (Directory.Exists(backup)) backups.Add((label, saves, backup));
         }
@@ -402,7 +394,7 @@ public partial class MainWindow
         {
             foreach (var b in backups)
             {
-                await Task.Run(() => _sharedSaves.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix));
+                await Task.Run(() => FolderSwap.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix, keepAside: true));
                 _saveBackupSeen.TryRemove(b.Saves, out _);
                 _config.AutoSaveInstalled.Remove(b.Label);
                 done.Add(b.Label);
@@ -478,7 +470,7 @@ public partial class MainWindow
             // Never delete the current saves for an empty or wrongly packed zip.
             if (files == 0) throw new InvalidDataException("The save zip has no saves folder.");
             // Keep the current save until the entire archive has passed verification.
-            _sharedSaves.Replace(staging, saves, AutoSaveReplacedSuffix);
+            FolderSwap.Replace(staging, saves, AutoSaveReplacedSuffix, keepAside: true);
         }
         catch
         {
