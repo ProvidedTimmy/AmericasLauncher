@@ -328,14 +328,16 @@ public partial class MainWindow
         }
     }
 
-    private string? VodkaDataHome()
+    private string? VodkaDataHome() => VodkaDataHomeFor(_profiles.FirstOrDefault(IsVodkaOnly));
+
+    private string? VodkaDataHomeFor(Models.RunnerProfile? profile)
     {
-        var normal = Path.Combine(RunnerService.VodkaRootDirectory, "data");
-        if (_profiles.FirstOrDefault(IsVodkaOnly) is not { } profile) return normal;
+        var normal = Path.Combine(RunnerService.VodkaRootFor(profile), "data");
+        if (profile == null) return normal;
         var data = VodkaOption(profile, "LARP_DATA_DIR");
         if (data == null)
         {
-            if (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            if (profile.Id == "vodka-rdna" || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
             if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
                 return VodkaOptionPath(profile, inherited, expand: false);
         }

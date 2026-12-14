@@ -374,6 +374,14 @@ public partial class MainWindow
     /// <summary>The saves source of the running game, as Save Backup lists it.</summary>
     private BackupSource? SessionSource(string key)
     {
+        if (key == "vodka-rdna")
+        {
+            if (VodkaRdnaSource() is not { } rdna) return null;
+            var state = _sharedSaves.ReadAvailable();
+            if (state != null && state.Runners.Any(r => string.Equals(r.Folder, rdna.Saves, StringComparison.OrdinalIgnoreCase)))
+                return state.Busy ? null : SharedSource(state);
+            return _sharedSaves.ProtectionFor(state)(rdna.Saves!) ? null : rdna;
+        }
         var label = key == "nvidia" ? "Darner"
             : key == "revictory" ? "ReVIctory"
             : SessionCnf(key) switch

@@ -11,15 +11,26 @@ public partial class MainWindow
     private readonly Dictionary<string, IDisposable> _sharedGames = new(StringComparer.OrdinalIgnoreCase);
     private bool _switchingSaves;
 
+    // RDNA has its own data root and launch options. Like MiniXS it is not an ordinary
+    // automatic backup source or restore target.
+    private BackupSource? VodkaRdnaSource()
+    {
+        if (_profiles.FirstOrDefault(p => p.Id == "vodka-rdna") is not { } profile
+            || VodkaDataHomeFor(profile) is not { } data || FindSavesFolderIn(data) is not { } saves) return null;
+        return new(profile.Name, saves, data, false, null, RunnerId: profile.Id);
+    }
+
     // UI entry points. Return the full selection, including the path shown to the player, so a
     // configuration change or another title becoming newer cannot silently redirect the operation.
     private List<SharedSaves.Runner> SaveRunners()
     {
         var runners = RunnerSaveSources().Where(s => s.Saves != null)
             .Select(s => new SharedSaves.Runner(s.RunnerId!, s.Label, s.Saves!)).ToList();
+        if (VodkaRdnaSource() is { } rdna)
+            runners.Add(new(rdna.RunnerId!, rdna.Label, rdna.Saves!));
         if (FindSavesFolderIn(Path.Combine(MiniXsService.Dir, "data")) is { } saves)
             runners.Add(new("minixs", "MiniXS", saves));
-        return runners.DistinctBy(r => r.Folder, StringComparer.OrdinalIgnoreCase).ToList();
+        return runners;
     }
 
     internal Task<SharedSaves.Status> GetSharedSavesAsync(bool scanPersonal = true)
