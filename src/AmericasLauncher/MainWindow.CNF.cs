@@ -244,6 +244,9 @@ public partial class MainWindow
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
+        CnfUninstallButton.Visibility = installed && !IsPlayerRunnerPath(CnfFolderPath)
+            ? Visibility.Visible : Visibility.Collapsed;
+        CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning && !_cnfConfiguring;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
@@ -255,6 +258,13 @@ public partial class MainWindow
         CnfPhotosButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
         CnfAchievementsButton.Visibility = CnfErrorFixButton.Visibility;
+    }
+
+    private async void CnfUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cnfConfiguring) return;
+        var runner = CnfActive;
+        await DeleteCnfFolderAsync(CnfStorageItem(CnfDisplayName(runner), CnfFolderFor(runner)));
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
@@ -716,6 +726,7 @@ public partial class MainWindow
     /// <summary>Uses a CNF-Larp folder for the version that is shown. False when it is not one, or the player declines.</summary>
     private async Task<bool> AdoptCnfFolder(string folder)
     {
+        if (!CanChangeCnfFolder()) return false;
         var looksLikeCnf = File.Exists(Path.Combine(folder, "bin", "larp.exe"))
             || File.Exists(Path.Combine(folder, "series-s.cmd"))
             || File.Exists(Path.Combine(folder, "series-x.cmd"));
@@ -744,7 +755,7 @@ public partial class MainWindow
                 return false;
             }
             if (LocBox.Show($"Rename this folder and everything in it?\n\n{folder}\n\nNew name:\n{renamed}",
-                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return false;
+                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return false;
             try { Directory.Move(folder, renamed); }
             catch (Exception ex)
             {
@@ -754,6 +765,7 @@ public partial class MainWindow
             folder = renamed;
         }
         if (!folder.Equals(CnfFolderPath, StringComparison.OrdinalIgnoreCase)) CnfActiveTag = "";
+        RememberPlayerRunnerFolder(folder);
         CnfSetFolder(folder);
         // A folder added by hand counts as a first install: Play needs a tag, and configure.cmd runs in the log.
         if (string.IsNullOrEmpty(CnfActiveTag))
@@ -810,7 +822,7 @@ public partial class MainWindow
                 "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where to move CNF-Larp" };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
+        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName) || !CanChangeCnfFolder()) return;
 
         var parent = Path.TrimEndingDirectorySeparator(dlg.FolderName);
         if (string.Equals(parent, source, StringComparison.OrdinalIgnoreCase)
@@ -880,7 +892,7 @@ public partial class MainWindow
 
     private bool CanChangeCnfFolder()
     {
-        if (!_cnfBusy && !_cnfRunning && !_autoSaveBusy && !_mfgBusy && !_wsBusy) return true;
+        if (!_cnfBusy && !_cnfRunning && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
         LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
@@ -1094,7 +1106,9 @@ public partial class MainWindow
                 await resp.Content.CopyToAsync(fs);
             }
             await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zipPath);
-            await Task.Run(() => RunnerPackage.Install(zipPath, dir, "bin/larp.exe", CnfIsKeptFile,
+            // A linked runner folder is updated where it leads.
+            var realDir = RunnerPackage.ResolveLinks(dir);
+            await Task.Run(() => RunnerPackage.Install(zipPath, realDir, "bin/larp.exe", CnfIsKeptFile,
                 gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
             _configService.Save(_config);

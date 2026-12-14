@@ -56,6 +56,11 @@ public sealed class AppConfig
     /// <summary>Runners the player already had: runner id to its exe.</summary>
     public Dictionary<string, string> LinkedRunners { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
+    // A player can explicitly adopt an existing copy even in a launcher's default folder.
+    public List<string> PlayerRunnerFolders { get; set; } = new();
+    // Older configs did not distinguish downloads from manually supplied executables.
+    public string LauncherInstalledDarnerExe { get; set; } = "";
+    public string LauncherInstalledReVIctoryExe { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";
@@ -162,7 +167,6 @@ public sealed class AppConfig
 
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
-    public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
 
     /// <summary>SumoNoir Achievements: runner key ("Vodka", "Community", "AMD", "MiniXS") -> installed release tag.</summary>
     public Dictionary<string, string> AchievementsInstalled { get; set; } = new();

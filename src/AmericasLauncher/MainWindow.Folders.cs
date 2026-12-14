@@ -27,13 +27,14 @@ public partial class MainWindow
     }
 
     /// <summary>Moves one runner exe (darner.exe, victory.exe) to a folder the user picks. Other game files stay where they are.</summary>
-    private void MoveRunnerExe(string source, string exeName, Action<string> setFolder)
+    private void MoveRunnerExe(string source, string exeName, Action<string, bool> setFolder)
     {
         if (string.IsNullOrWhiteSpace(source) || !Directory.Exists(source)) return;
         var target = PickFolder("Choose the new folder", source);
         if (target == null || string.Equals(target.TrimEnd('\\'), source.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
         var from = Path.Combine(source, exeName);
         var to = Path.Combine(target, exeName);
+        var moved = false;
         try
         {
             if (File.Exists(from))
@@ -44,6 +45,7 @@ public partial class MainWindow
                     return;
                 }
                 File.Move(from, to);
+                moved = true;
             }
         }
         catch (Exception ex)
@@ -51,7 +53,7 @@ public partial class MainWindow
             LocBox.Show("Could not move the file: " + ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
-        setFolder(target);
+        setFolder(target, moved);
         _configService.Save(_config);
         UpdateNvidiaState();
         UpdateReVIctoryState();
@@ -68,7 +70,7 @@ public partial class MainWindow
 
     private bool CanChangeVodkaFolder()
     {
-        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_wsBusy && !_mfgBusy) return true;
+        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
         LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
             MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
@@ -130,7 +132,7 @@ public partial class MainWindow
         {
             root = Clean(RunnerService.VodkaRootDirectory);
             var chosen = PickFolder("Choose the new folder for Vodka's cache, saves and mods", root);
-            if (chosen == null) return;
+            if (chosen == null || !CanChangeVodkaFolder()) return;
             picked = Clean(chosen);
             if (string.Equals(picked, root, StringComparison.OrdinalIgnoreCase)) return;
             if (picked.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
