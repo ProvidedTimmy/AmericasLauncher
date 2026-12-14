@@ -1006,6 +1006,7 @@ public partial class MainWindow : Window
     private async void NvidiaFramegen_Click(object sender, RoutedEventArgs e)
     {
         if (!NvidiaInstalled || _nvidiaRunning) return;
+        if (!BeginSharedPlay("nvidia", "Darner")) return;
         var exe = NvidiaExe;
         var cts = new CancellationTokenSource();
         _nvidiaCts = cts;
@@ -3214,6 +3215,7 @@ public partial class MainWindow : Window
 
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
         if (!ConfirmBeforeLaunch()) return;
+        if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile))) return;
 
         var cts = new CancellationTokenSource();
         HideRunProblem();
