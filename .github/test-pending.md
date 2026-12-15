@@ -22,8 +22,9 @@ Shared saves is off until you turn it on. Close every game first. Your own saves
 
 *A save folder in use*
 
-- [ ] Open a runner's `saves` folder (or a folder inside it) in File Explorer, then turn **Shared saves** on with that runner ticked. Instead of a Windows "access denied" error, a message should name the runner and its folder and tell you to close File Explorer tabs and apps. The switch should be off and nothing should stay on "Working...".
+- [ ] In File Explorer, open a folder two levels inside a runner's `saves` folder (for example `saves\user\profile`) and leave it open. Turn **Shared saves** on with that runner ticked. Instead of a Windows "access denied" error, a message should name the runner and its folder and tell you to close File Explorer tabs and apps. The switch should be off and nothing should stay on "Working...".
 - [ ] Close the File Explorer window and turn the switch on again. It should work.
+- [ ] With sharing on, turn the switch off several times in a row (on, off, on, off). It should never show "access denied", and each runner should get its own saves back every time.
 
 *Turning it off*
 
