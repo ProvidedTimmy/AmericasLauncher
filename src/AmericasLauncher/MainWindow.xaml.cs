@@ -1003,7 +1003,6 @@ public partial class MainWindow : Window
     private async void NvidiaFramegen_Click(object sender, RoutedEventArgs e)
     {
         if (!NvidiaInstalled || _nvidiaRunning || BlockedByRunningGame()) return;
-        if (!BeginSharedPlay("nvidia", "Darner")) return;
         var exe = NvidiaExe;
         var cts = new CancellationTokenSource();
         _nvidiaCts = cts;
@@ -1549,6 +1548,10 @@ public partial class MainWindow : Window
         var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
         if (!_vodkaOnCnf && _profiles.FirstOrDefault(IsVodkaOnly) is { } vodka && RunnerInstalled(vodka))
             installed.Add(vodka);
+        // The other Vodka family runners (Vodka-RDNA and Project-Kovak) are listed here too, whether or not they are on Launch.
+        foreach (var family in new[] { "vodka-rdna", "kovak" })
+            if (_profiles.FirstOrDefault(p => p.Id == family) is { } member && RunnerInstalled(member) && installed.All(p => p.Id != family))
+                installed.Add(member);
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play sets a runner up before it is installed: it is listed anyway. So is a runner whose gear was
@@ -3216,7 +3219,6 @@ public partial class MainWindow : Window
 
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
         if (!ConfirmBeforeLaunch()) return;
-        if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile))) return;
 
         var cts = new CancellationTokenSource();
         HideRunProblem();

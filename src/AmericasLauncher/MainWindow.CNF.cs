@@ -360,6 +360,8 @@ public partial class MainWindow
 
     private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka-rdna", sender, e);
 
+    private void CnfCardKovak_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("kovak", sender, e);
+
     /// <summary>Shows one Vodka family card (Vodka or Vodka-RDNA). Clicking the card that is already shown looks for updates.</summary>
     private void OpenVodkaFamily(string id, object sender, RoutedEventArgs e)
     {
@@ -487,6 +489,7 @@ public partial class MainWindow
         {
             case "vodka": CnfCardVodka_Click(sender, e); break;
             case "vodka-rdna": CnfCardVodkaRdna_Click(sender, e); break;
+            case "kovak": CnfCardKovak_Click(sender, e); break;
             case "community": CnfCardCommunity_Click(sender, e); break;
             case "original": CnfSelectRunner(CnfRunner.Original); break;
             case "amd": CnfSelectRunner(CnfRunner.Amd); break;
@@ -535,6 +538,24 @@ public partial class MainWindow
             {
                 CnfCardVodkaRdnaIcon.Text = rdnaUpdate ? "\uE895" : rdnaInstalled ? "\uE73E" : "\uE896";
                 CnfCardVodkaRdnaIcon.SetResourceReference(TextBlock.ForegroundProperty, rdnaInstalled ? "Text.Heading" : "Text.Muted");
+            }
+        }
+        if (CnfCardKovak != null)
+        {
+            CnfCardKovak.Tag = _vodkaOnCnf && _vodkaFamilyId == "kovak" ? "Selected" : null;
+            var kovak = RuntimeKovakProfile();
+            var kovakInstalled = kovak != null && _runners.IsInstalled(kovak);
+            var kovakUpdate = kovakInstalled && kovak?.HealthState == RunnerHealthState.UpdateAvailable;
+            if (CnfCardKovakTint != null)
+            {
+                if (kovakInstalled) CnfCardKovakTint.SetResourceReference(Border.BackgroundProperty, kovakUpdate ? "Status.Warning" : "Status.Success");
+                else CnfCardKovakTint.Background = System.Windows.Media.Brushes.Transparent;
+                DimPortrait(CnfCardKovakTint, kovakInstalled);
+            }
+            if (CnfCardKovakIcon != null)
+            {
+                CnfCardKovakIcon.Text = kovakUpdate ? "\uE895" : kovakInstalled ? "\uE73E" : "\uE896";
+                CnfCardKovakIcon.SetResourceReference(TextBlock.ForegroundProperty, kovakInstalled ? "Text.Heading" : "Text.Muted");
             }
         }
         var rows = new (CnfRunner Runner, Button Card, Border Tint, TextBlock Icon)[]
@@ -804,11 +825,7 @@ public partial class MainWindow
             }
             if (LocBox.Show($"Rename this folder and everything in it?\n\n{folder}\n\nNew name:\n{renamed}",
                     "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return false;
-            try
-            {
-                if (_sharedSaves.Protects(folder, SaveRunners)) throw new IOException("Cannot rename a folder that contains shared saves.");
-                Directory.Move(folder, renamed);
-            }
+            try { Directory.Move(folder, renamed); }
             catch (Exception ex)
             {
                 LocBox.Show("Could not rename the folder to CNF-Larp: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -1120,7 +1137,7 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> CnfInstallAsync(string tag, string url)
     {
-        if (_cnfBusy || _cnfRunning || _switchingSaves)
+        if (_cnfBusy || _cnfRunning)
         {
             _cnfNote = $"Install skipped: CNF is busy (busy={_cnfBusy}, running={_cnfRunning}).";
             UpdateCnfState();
@@ -1389,7 +1406,6 @@ public partial class MainWindow
             LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (!BeginSharedPlay(PlayKey(CnfActive), CnfDisplayName(CnfActive))) return;
         var cts = new CancellationTokenSource();
         var watch = new CancellationTokenSource();
         _cnfCts = cts;

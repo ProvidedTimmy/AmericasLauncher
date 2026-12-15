@@ -26,12 +26,7 @@ public static class SaveScanner
     private static readonly DateTime MinSaneTime = new(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     /// <summary>One save slot: the header of the newest version of a SARC container.</summary>
-    public sealed record SaveSlot(string Container, int Version, string Title, DateTime SavedAtUtc, double Progress, bool IsAutosave)
-    {
-        // The same slot name can occur in several profiles. A new header is a new save in that slot.
-        [System.Text.Json.Serialization.JsonInclude]
-        internal string Identity { get; init; } = "";
-    }
+    public sealed record SaveSlot(string Container, int Version, string Title, DateTime SavedAtUtc, double Progress, bool IsAutosave);
 
     /// <summary>What a saves folder holds. Progress is 0..1; null fields mean the folder has no save slot yet.</summary>
     public sealed record SaveSummary(
@@ -50,8 +45,9 @@ public static class SaveScanner
     public readonly record struct Fingerprint(int Files, long Bytes, long NewestTicks);
 
     /// <summary>Reads every save slot of a saves folder. A folder without slots gives a summary with HasSaves false.</summary>
-    public static SaveSummary Scan(string saves, bool identifySlots = false)
+    public static SaveSummary Scan(string saves)
     {
+        var slots = new List<SaveSlot>();
         int files = 0;
         long bytes = 0;
         var newest = DateTime.MinValue;
@@ -67,13 +63,6 @@ public static class SaveScanner
             catch (IOException) { /* written while scanned: counted at the next scan */ }
         }
 
-        return Summarize(ReadSlots(saves, identifySlots), files, bytes, newest);
-    }
-
-    // Launch and exit need the slot headers, not an inventory of every file.
-    internal static List<SaveSlot> ReadSlots(string saves, bool identifySlots = true)
-    {
-        var slots = new List<SaveSlot>();
         foreach (var container in Directory.EnumerateDirectories(saves, "SARC*", SearchOption.AllDirectories))
         {
             var (version, folder) = NewestVersion(container);
@@ -88,11 +77,9 @@ public static class SaveScanner
             catch (IOException) { continue; }
             catch (UnauthorizedAccessException) { continue; }
             var slot = ReadHeader(data, ContainerName(container), version, File.GetLastWriteTimeUtc(header));
-            if (slot != null && identifySlots)
-                slot = slot with { Identity = Path.GetRelativePath(saves, header) + "|" + Convert.ToHexString(SHA256.HashData(data)) };
             if (slot != null) slots.Add(slot);
         }
-        return slots;
+        return Summarize(slots, files, bytes, newest);
     }
 
     /// <summary>Reads the save slots inside a backup zip ("saves/..." entries), the same way as a folder.</summary>

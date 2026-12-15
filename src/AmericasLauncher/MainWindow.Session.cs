@@ -246,11 +246,7 @@ public partial class MainWindow
     private async Task UpdateSessionBackupAsync()
     {
         DateTime? newest = null;
-        try
-        {
-            var store = _sessionKey is { } key && SessionSource(key)?.Shared != null ? _sharedSaves.Backups : BackupStore;
-            newest = await Task.Run(() => store.List().Select(e => (DateTime?)e.CreatedUtc).Max());
-        }
+        try { newest = await Task.Run(() => BackupStore.List().Select(e => (DateTime?)e.CreatedUtc).Max()); }
         catch { /* shown as none */ }
         SessionBackupText.Text = newest is { } when
             ? when.ToLocalTime().ToString(when.ToLocalTime().Date == DateTime.Today ? "t" : "d")
@@ -374,14 +370,6 @@ public partial class MainWindow
     /// <summary>The saves source of the running game, as Save Backup lists it.</summary>
     private BackupSource? SessionSource(string key)
     {
-        if (key == "vodka-rdna")
-        {
-            if (VodkaRdnaSource() is not { } rdna) return null;
-            var state = _sharedSaves.ReadAvailable();
-            if (state != null && state.Runners.Any(r => string.Equals(r.Folder, rdna.Saves, StringComparison.OrdinalIgnoreCase)))
-                return state.Busy ? null : SharedSource(state);
-            return _sharedSaves.ProtectionFor(state)(rdna.Saves!) ? null : rdna;
-        }
         var label = key == "nvidia" ? "Darner"
             : key == "revictory" ? "ReVIctory"
             : SessionCnf(key) switch
@@ -393,8 +381,7 @@ public partial class MainWindow
                 _ => SessionProfile(key) is not { IsCustom: false } profile ? null
                     : IsVodka(profile) ? "Vodka" : "VIctory Based Runners"
             };
-        return label == null ? null : SaveBackupSources().FirstOrDefault(s => s.Label == label
-            || s.Shared?.Runners.Any(r => r.Name == label) == true);
+        return label == null ? null : SaveBackupSources().FirstOrDefault(s => s.Label == label);
     }
 
     private string? SessionModsFolder(string key)
@@ -402,7 +389,7 @@ public partial class MainWindow
         if (key == "nvidia") return Path.Combine(VictoryHome(), "mods");
         if (SessionCnf(key) is { } cnf) return Path.Combine(CnfFolderFor(cnf), "mods");
         if (SessionProfile(key) is not { IsCustom: false } profile) return null;
-        return IsVodka(profile) ? Path.Combine(RunnerService.VodkaRootDirectory, "mods") : Path.Combine(VictoryBasedHome(), "mods");
+        return IsVodka(profile) ? RunnerService.VodkaModsFor(profile) : Path.Combine(VictoryBasedHome(), "mods");
     }
 
     private async void SessionBackup_Click(object sender, RoutedEventArgs e)

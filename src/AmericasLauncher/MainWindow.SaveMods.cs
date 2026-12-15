@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -328,16 +329,18 @@ public partial class MainWindow
         }
     }
 
-    private string? VodkaDataHome() => VodkaDataHomeFor(_profiles.FirstOrDefault(IsVodkaOnly));
-
-    private string? VodkaDataHomeFor(Models.RunnerProfile? profile)
+    private string? VodkaDataHome(RunnerProfile? family = null)
     {
+        // The data folder of the given Vodka family runner (Vodka by default), where its launch points LARP_DATA_DIR.
+        var profile = family ?? _profiles.FirstOrDefault(IsVodkaOnly);
         var normal = Path.Combine(RunnerService.VodkaRootFor(profile), "data");
         if (profile == null) return normal;
-        var data = VodkaOption(profile, "LARP_DATA_DIR");
+        if (IsKovak(profile))
+            return VodkaOption(profile, "KOVAK_DATA_DIR") is { Length: > 0 } kovakData ? VodkaOptionPath(profile, kovakData) : normal;
+        var data = VodkaOption(profile, EnvPrefix(profile) + "DATA_DIR");
         if (data == null)
         {
-            if (profile.Id == "vodka-rdna" || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            if (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
             if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
                 return VodkaOptionPath(profile, inherited, expand: false);
         }

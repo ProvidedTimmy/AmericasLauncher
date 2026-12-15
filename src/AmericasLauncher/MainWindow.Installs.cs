@@ -23,7 +23,7 @@ public partial class MainWindow
         _profiles.Where(p => !string.IsNullOrWhiteSpace(p.GitUrl)).ToDictionary(p => p.Id, p => p.GitUrl);
 
     private bool InstallsBusy =>
-        _switchingSaves || _launchCts != null || Progress.IsIndeterminate || _cnfRunning || _nvidiaRunning || _nvidiaBusy
+        _launchCts != null || Progress.IsIndeterminate || _cnfRunning || _nvidiaRunning || _nvidiaBusy
         || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _vodkaMoving;
 
     private bool CanChangeInstall()
@@ -175,7 +175,7 @@ public partial class MainWindow
     {
         // Vodka-RDNA keeps its saves in its own folder (not the one the Vodka folder buttons change).
         var root = RunnerService.VodkaRootFor(profile);
-        if (profile.Id == "vodka-rdna") return [("Open saves and mods folder", () => Reveal(root))];
+        if (profile.Id is "vodka-rdna" or "kovak") return [("Open saves and mods folder", () => Reveal(root))];
         var more = new List<(string, Action)>
         {
             ("Open saves and mods folder", () => Reveal(RunnerService.VodkaRootDirectory)),
