@@ -20,6 +20,11 @@ Shared saves is off until you turn it on. Close every game first. Your own saves
 - [ ] On **Save → Folders**, move the shared folder to another folder with the move button, start a runner, then use **Move back to the default folder**. The saves should be there each time.
 - [ ] While a game is running, the switch and the move button should refuse with a message.
 
+*A save folder in use*
+
+- [ ] Open a runner's `saves` folder (or a folder inside it) in File Explorer, then turn **Shared saves** on with that runner ticked. Instead of a Windows "access denied" error, a message should name the runner and its folder and tell you to close File Explorer tabs and apps. The switch should be off and nothing should stay on "Working...".
+- [ ] Close the File Explorer window and turn the switch on again. It should work.
+
 *Turning it off*
 
 - [ ] Turn the switch off. The question should name the runners and the folder. Press **No** once (still on), then **Yes**.
