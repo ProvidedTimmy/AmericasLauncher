@@ -26,7 +26,13 @@ Shared saves is off until you turn it on. Close every game first. Your own saves
 - [ ] Each runner should show its own old saves again. The **Shared save folder** row should stay.
 - [ ] Turn the switch on again. The window should say **Resume** and tick the earlier runners, without **Start here**.
 
+*Vodka-RDNA and Project-Kovak*
+
+- [ ] On **Save → Backups**, **Vodka-RDNA** and **Project-Kovak** should each be listed with their own saves, not Vodka's. **Back up** and **Restore** should work for each.
+- [ ] While Vodka-RDNA or Project-Kovak is running, the saves and backup shortcuts on its session page should open that runner's own folder.
+- [ ] Both should appear in the **Shared saves** window and can be ticked together with Vodka.
+
 *Nothing else changed*
 
-- [ ] With sharing off: Darner, ReVIctory, a CNF runner, Vodka, Vodka-RDNA and MiniXS should start as before, and **Install**, **Re-Save**, **Back up** and **Restore** should work as before.
+- [ ] With sharing off: Darner, ReVIctory, a CNF runner, Vodka, Vodka-RDNA, Project-Kovak and MiniXS should start as before, and **Install**, **Re-Save**, **Back up** and **Restore** should work as before.
 - [ ] A deleted backup should not come back at the next automatic check.
