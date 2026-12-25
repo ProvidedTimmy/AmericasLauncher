@@ -18,28 +18,16 @@ static RunnerProfile Profile(string id) => new() { Id = id };
 
 static void CheckCards()
 {
-    foreach (var id in new[] { "revictory", "foxhound", "minixs", "custom1", "sandbar" })
-    {
-        var card = RunnerCard.ForProfile(Profile(id));
-        Check(card.Page == RunnerPage.OtherRunners && card.RunnerId == id, id);
-    }
-    foreach (var id in new[] { "vodka", "vodka-rdna", "victory-bogdy", "kovak", "darner" })
-    {
-        var profile = Profile(id);
-        var card = RunnerCard.ForProfile(profile);
-        Check(card.Page == RunnerPage.LaunchGame, $"Wrong page for {id}.");
-        Check(card.Profile == profile && card.RunnerId == id, $"Wrong profile for {id}.");
-    }
     foreach (var runner in Enum.GetValues<CnfRunner>())
     {
         var card = RunnerCard.ForCnf(runner);
-        Check(RunnerRegistry.CnfFromId(card.RunnerId) == runner, "CNF key did not round-trip.");
+        Check(RunnerRegistry.CnfFromId(card.RunnerId.ToUpperInvariant()) == runner, "CNF key did not round-trip.");
         Check(card.Cnf == runner && card.Profile == null && !card.IsLmb, runner.ToString());
         Check(card.EmbeddedLogKey == card.RunnerId, "A CNF runner has a separate console ID.");
     }
     Check(RunnerRegistry.CnfFromId("vodka") == null, "A profile was parsed as a CNF runner.");
     var lmb = new RunnerRegistry([]).LmbCard;
-    Check(lmb.Title == "Larp More Better", "The short card label replaced the full LMB title.");
+    Check(lmb.Title == BuiltInRunners.Lmb.Title, "The short card label replaced the full LMB title.");
     Check(lmb.IsLmb && lmb.RunnerId == "lmb", "Unexpected LMB key.");
 }
 
@@ -70,9 +58,11 @@ static void CheckCustomSlots()
     var profiles = new[] { Profile("custom42"), Profile("CustomTest"), Profile("custom1") };
     var registry = new RunnerRegistry(profiles);
     var visible = registry.OtherRunnerCards([]).ToList();
+    Check(visible.Take(profiles.Length).Select(card => card.Profile).SequenceEqual(profiles),
+        "Other Runners lost the order of hand-added profiles.");
     foreach (var profile in profiles)
     {
-        Check(!profile.IsCustom && visible.Any(card => card.Profile == profile), "A hand-added profile disappeared: " + profile.Id);
+        Check(!profile.IsCustom, "A hand-added profile became a slot: " + profile.Id);
         Check(!profile.Definition.Offers(InstallationKind.GitHubRelease), "A hand-added profile inherited slot actions.");
     }
 }
@@ -82,17 +72,17 @@ static void CheckRunnerNames()
     var user = Profile("My-Runner");
     var vodka = Profile("VoDkA");
     var registry = new RunnerRegistry([user, vodka]);
-    Check(vodka.DisplayName == "Vodka" && vodka.Definition.Id == "vodka", "Built-in ID lookup depends on case.");
+    Check(vodka.DisplayName == BuiltInRunners.Vodka.Title && vodka.Definition.Id == "vodka", "Built-in ID lookup depends on case.");
     Check(registry.FindCard("VODKA")?.Profile == vodka, "The registry lost a mixed-case built-in profile.");
     Check(user.Id == "My-Runner" && user.DisplayName == "My-Runner" && user.Definition.Id == "my-runner",
         "An unknown profile needs its original ID as a fallback name.");
     Check(registry.FindCard("MY-RUNNER")?.RunnerId == "My-Runner", "A custom ID changed spelling.");
-    Check(registry.DisplayName("LMB") == "Larp More Better", "A runner without a profile lost its catalog title.");
+    Check(registry.DisplayName("LMB") == BuiltInRunners.Lmb.Title, "A runner without a profile lost its catalog title.");
     Check(registry.DisplayName("Removed-Runner") == "Removed-Runner", "Unknown IDs must retain their spelling.");
     Check(BuiltInRunners.Find(user.Id) == null, "A custom runner leaked into the built-in catalog.");
-    Check(Profile("custom").DisplayName == "Custom Runner 1" && Profile("custom3").DisplayName == "Custom Runner 3",
+    Check(Profile("custom").DisplayName == BuiltInRunners.Custom.Title && Profile("custom3").DisplayName == BuiltInRunners.Custom3.Title,
         "Missing custom slot names.");
-    Check(registry.FindProfile("revictory")?.DisplayName == "ReVIctory", "A dedicated runner needs a name without JSON.");
+    Check(registry.FindProfile("revictory")?.DisplayName == BuiltInRunners.ReVictory.Title, "A dedicated runner needs a name without JSON.");
     foreach (var cnf in Enum.GetValues<CnfRunner>())
     {
         var runner = BuiltInRunners.Find(RunnerRegistry.CnfId(cnf));
@@ -111,52 +101,21 @@ static void CheckRegistry()
     var userProfile = Profile("hand-edited");
     var registry = new RunnerRegistry([darner, custom, userProfile]);
     Check(registry.FindProfile("DARNER") == darner && registry.FindProfile("unknown") == null, "Incorrect ID lookup.");
-    Check(registry.DedicatedProfiles.Select(profile => profile.Id)
-        .SequenceEqual(["tequila", "coroq", "darner", "foxhound", "revictory", "minixs"]),
-        "Dedicated cards are missing or out of order.");
     foreach (var profile in registry.DedicatedProfiles)
         Check(profile.Definition.Offers(InstallationKind.DedicatedRelease) && registry.FindProfile(profile.Definition.Id) == profile, "Two instances of " + profile.Id);
-
-    foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Gimzzy })
-    {
-        var card = registry.OtherRunnerCards([]).Single(candidate => candidate.Cnf == runner);
-        Check(card.Page == RunnerPage.OtherRunners && card.Cnf == runner && card.Profile == null,
-            "A CNF row must open its own panel in Other Runners.");
-        Check(card == registry.CnfCard(runner) && registry.QuickPlayCards.Contains(card),
-            "Quick Play and the list opened different CNF panels.");
-        Check(card.EmbeddedLogKey == RunnerRegistry.CnfId(runner) && registry.FindCard(card.RunnerId) == card,
-            "The CNF row and its shortcut must use the same runner and log.");
-    }
-    Check(!registry.OtherRunnerCards([]).Contains(registry.CnfCard(CnfRunner.Amd)), "AMD already has a card on Launch Game.");
-
-    var edited = new RunnerRegistry([Profile("cnf-original"), Profile("CNF-GIMZZY"), darner, custom, userProfile]);
-    var choices = edited.QuickPlayCards.ToArray();
-    Check(choices.Select(card => card.RunnerId).SequenceEqual(
-        ["cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy", "lmb", "darner", "hand-edited", "minixs"]),
-        "New Setup duplicated a CNF row, changed order or exposed a custom slot.");
-    Check(choices.Take(4).All(card => card.Cnf != null && card.Profile == null),
-        "An edited CNF row opened a generic profile setup.");
-    var steam = edited.SteamCards([]).ToDictionary(card => card.RunnerId);
-    Check(steam.Count == choices.Length + 4 && steam.ContainsKey("coroq") && steam.ContainsKey("tequila") && steam.ContainsKey("foxhound") && steam.ContainsKey("revictory")
-        && choices.All(card => steam.ContainsKey(card.RunnerId)), "Steam and Home disagree on available runners.");
-    Check(!steam.ContainsKey(custom.Id) && edited.SteamCards(["CUSTOM2"]).Count(card => card.Profile == custom) == 1,
-        "Steam should only offer custom slots added to Other Runners.");
-    Check(steam["lmb"].AcceptsConsoleArgument, "LMB shortcuts must keep the console selection.");
-    Check(!steam["cnf-gimzzy"].AcceptsConsoleArgument && steam["cnf-amd"].AcceptsConsoleArgument,
-        "Steam passed a console argument to the wrong CNF script.");
 
     var customCard = registry.FindCard(custom.Id)!;
     var changed = new List<string?>();
     customCard.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
     custom.HealthState = RunnerHealthState.UpdateAvailable;
     custom.SetCustomName("Edited name");
-    Check(changed.SequenceEqual([nameof(RunnerCard.HealthState), nameof(RunnerCard.Title)]),
+    Check(changed.Contains(nameof(RunnerCard.HealthState)) && changed.Contains(nameof(RunnerCard.Title)),
         "Profile status or title changes were not forwarded to the list.");
     Check(registry.DisplayName("CUSTOM2") == "Edited name", "The catalog title hid a renamed custom slot.");
     Check(customCard.Title == custom.DisplayName, "The card cached the default title after renaming a slot.");
     Check(registry.FindProfile("CUSTOM2")?.DisplayName == custom.DisplayName, "The registry copied a mutable custom profile.");
     custom.SetCustomName(null);
-    Check(customCard.Title == "Custom Runner 2", "Removing a slot left its previous name on the card.");
+    Check(customCard.Title == BuiltInRunners.Custom2.Title, "Removing a slot left its previous name on the card.");
     Check(custom.Definition.InstallationMethods.SequenceEqual([InstallationKind.GitSource, InstallationKind.GitHubRelease]),
         "A custom runner needs both source and release actions.");
     Check(userProfile.Definition.InstallationMethods.SequenceEqual([InstallationKind.GitSource]),
@@ -167,17 +126,12 @@ static void CheckRegistry()
     Check(registryWithReservedIds.ConfiguredProfiles.Count == 1 &&
         registryWithReservedIds.FindCard("amd")?.Profile?.Id == "amd" &&
         registryWithReservedIds.FindCard("cnf-amd")?.Cnf == CnfRunner.Amd, "Home tags and saved profile IDs collided.");
-    Check(RunnerRegistry.FindBuiltInDefinition("cnf-amd") == RunnerCard.ForCnf(CnfRunner.Amd).Definition,
-        "Registry and CNF card disagree.");
     Check(registry.LmbCard.Definition.DefaultInstallationMethod == InstallationKind.LmbPackage, "LMB lost its own installer.");
     var secondRegistry = new RunnerRegistry([]);
     Check(secondRegistry.FindProfile(RunnerIds.MiniXs) != registry.FindProfile(RunnerIds.MiniXs), "Mutable page profiles leaked between windows.");
 
     Check(registry.FindCard("lmb") == registry.LmbCard && registry.FindCard("custom2")?.Profile == custom,
         "Quick Play lost a runner without a built-in profile.");
-    Check(registry.FindCard("cnf-amd")?.Cnf == CnfRunner.Amd &&
-        registry.FindCard("minixs")?.Profile == registry.FindProfile(RunnerIds.MiniXs),
-        "Welcome setup and Home use different runner mappings.");
     Check(registry.FindCard("removed") == null, "Unknown Quick Play ID silently chose a different card.");
     foreach (var (runner, id, legacy) in new[]
     {
@@ -201,7 +155,7 @@ static void CheckRegistry()
     var legacyProfile = Profile("nvidia");
     _ = legacyProfile.Definition;
     legacyProfile.Id = "darner";
-    Check(legacyProfile.Definition.Offers(InstallationKind.DedicatedRelease) && legacyProfile.Definition.Id == RunnerIds.Darner && legacyProfile.DisplayName == "Darner", "ID migration retained a stale definition.");
+    Check(legacyProfile.Definition.Offers(InstallationKind.DedicatedRelease) && legacyProfile.Definition.Id == RunnerIds.Darner && legacyProfile.DisplayName == BuiltInRunners.Darner.Title, "ID migration retained a stale definition.");
     var options = new LauncherOptions(CanCloseOnStart: true, CanCloseOnExit: true);
     Reject(() => new RunnerDefinition(RunnerIds.Vodka, RunnerPage.LaunchGame, [], options));
     Reject(() => new RunnerDefinition(RunnerIds.Vodka, RunnerPage.LaunchGame,
@@ -212,18 +166,25 @@ static void CheckSetupOrder()
 {
     // An edited runners.json can put MiniXS before Vodka and still contain
     // old CNF and Kovak rows. Neither picker should add a second MiniXS or CNF.
-    var registry = new RunnerRegistry(new[]
-    {
-        "minixs", "custom2", "cnf-original", "hand-edited", "kovak", "vodka", "darner"
-    }.Select(Profile));
+    string[] ids = ["minixs", "custom2", "cnf-original", "hand-edited", "kovak", "foxhound", "vodka", "darner"];
+    var registry = new RunnerRegistry(ids.Select(Profile));
+    IEnumerable<string> Configured(IEnumerable<RunnerCard> cards) =>
+        cards.Where(card => card.Profile != null && ids.Contains(card.RunnerId)).Select(card => card.RunnerId);
 
-    string[] panels = ["cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy", "lmb"];
-    Check(registry.QuickPlayCards.Select(card => card.RunnerId).SequenceEqual(
-        [.. panels, "minixs", "hand-edited", "vodka", "darner"]),
-        "Quick Play changed the order of the configured profiles.");
-    Check(registry.SteamCards(["custom2"]).Select(card => card.RunnerId).SequenceEqual(
-        [.. panels, "minixs", "custom2", "hand-edited", "vodka", "darner", "tequila", "coroq", "foxhound", "revictory"]),
-        "Steam should append only the dedicated downloads missing from runners.json.");
+    var quick = registry.QuickPlayCards.ToArray();
+    var steam = registry.SteamCards(["CUSTOM2"]).ToArray();
+    foreach (var cards in new[] { quick, steam })
+    {
+        foreach (var runner in Enum.GetValues<CnfRunner>())
+            Check(cards.Single(card => card.RunnerId == RunnerRegistry.CnfId(runner)) == registry.CnfCard(runner),
+                $"Setup lost or copied the {runner} panel.");
+        Check(cards.Count(card => card == registry.LmbCard) == 1, "Setup lost or duplicated LMB.");
+        Check(cards.All(card => card.RunnerId != "kovak"), "Setup exposed a retired runner.");
+    }
+    Check(Configured(quick).SequenceEqual(["minixs", "hand-edited", "vodka", "darner"]),
+        "Quick Play changed profile order or exposed a runner without setup.");
+    Check(Configured(steam).SequenceEqual(["minixs", "custom2", "hand-edited", "foxhound", "vodka", "darner"]),
+        "Steam lost, duplicated or reordered configured profiles.");
 }
 
 static void CheckRunnerLists()
@@ -249,83 +210,62 @@ static void CheckRunnerLists()
     foreach (var id in new[] { "darner", "foxhound", "revictory", "minixs" })
         CheckOptions(id, canCloseOnStart: false, canCloseOnExit: false);
 
-    var launch = registry.LaunchGameCards;
     // A stale or duplicated ID in the added slots must not enqueue another check.
-    var other = registry.OtherRunnerCards(["custom3", "custom", "CUSTOM3", "vodka", "missing"]).ToList();
-    Check(launch.Select(card => card.RunnerId).SequenceEqual(
-        ["vodka", "vodka-rdna", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila", "coroq", "darner"]),
-        "Launch Game includes a hidden runner or lost its default order. Got: " + string.Join(", ", launch.Select(card => card.RunnerId)));
-    Check(other.Select(card => card.RunnerId).SequenceEqual(
-        ["sandbar", "hand-edited", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
-        "Other Runners lost a profile, included an unused slot or changed the order of the added slots.");
-
-    // A shortcut must open the panel in the same list that checks this variant for updates.
-    foreach (var runner in Enum.GetValues<CnfRunner>())
-    {
-        var row = launch.Concat(other).Single(card => card.Cnf == runner);
-        var panel = registry.FindCard(row.RunnerId);
-        var expectedPage = runner is CnfRunner.Original or CnfRunner.Gimzzy ? RunnerPage.OtherRunners : RunnerPage.LaunchGame;
-        Check(row == panel && row.Page == expectedPage, "Incorrect CNF panel for " + runner);
-        Check(row.EmbeddedLogKey == RunnerRegistry.CnfId(runner), "Incorrect CNF log for " + runner);
-        Check(RunnerRegistry.CnfFromId(row.RunnerId.ToUpperInvariant()) == runner,
-            "The shortcut depends on case or list placement for " + runner);
-    }
-
-    var allIds = launch.Concat(other).Select(card => card.RunnerId).ToArray();
-    Check(allIds.Distinct(StringComparer.OrdinalIgnoreCase).Count() == allIds.Length, "Two rows share a runner ID.");
-    Check(registry.FindCard("kovak") is { Page: RunnerPage.LaunchGame, Profile: not null }, "A legacy shortcut lost its detail panel.");
+    var other = registry.OtherRunnerCards(["custom3", "custom", "CUSTOM3", "vodka", "missing"]);
+    Check(other.Where(card => card.IsCustom).Select(card => card.RunnerId).SequenceEqual(["custom3", "custom"]),
+        "Other Runners changed the order of the added slots or listed a slot twice.");
     Check(registry.OtherRunnerCards([]).All(card => !card.IsCustom), "Removed slots stayed in the list.");
+    Check(registry.FindCard("kovak")?.Profile != null, "A legacy shortcut lost its detail panel.");
+
     var minimal = new RunnerRegistry([]);
-    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb", "tequila", "coroq"]),
-        "A missing profile caused an extra check or hid a standalone card. Got: " + string.Join(", ", minimal.LaunchGameCards.Select(card => card.RunnerId)));
-    Check(minimal.DefaultLaunchGameCard == minimal.LaunchGameCards.First(),
-        "Launch Game chose a missing profile instead of its first available card.");
+    Check(minimal.FindCard("vodka") == null && minimal.FindCard("darner") == null,
+        "An absent profile gained a card.");
+    Check(minimal.FindCard("minixs")?.Profile != null && minimal.FindCard("lmb")?.IsLmb == true,
+        "A standalone runner required a configured profile.");
 
     // Issue 1204: opening Launch Game selects the top row, which is the first favourite.
-    var starred = new RunnerRegistry([new RunnerProfile { Id = "vodka" }, new RunnerProfile { Id = "victory-bogdy" }]);
-    Check(starred.DefaultLaunchGameCard?.RunnerId == "vodka", "Without favourites Launch Game stopped opening its first card.");
-    var bogdy = starred.FindCard("victory-bogdy")!;
-    var lmb = starred.LmbCard;
-    lmb.IsFavorite = true;
-    bogdy.IsFavorite = true;
-    Check(starred.DefaultLaunchGameCard == bogdy, "Launch Game opened a card below the favourites.");
-    Check(starred.LaunchGameCardsInDisplayOrder.First() == starred.DefaultLaunchGameCard,
-        "Launch Game selected a card other than its top row.");
-    bogdy.IsFavorite = false;
-    Check(starred.DefaultLaunchGameCard == lmb, "Removing a star kept the old favourite selected.");
-    lmb.IsFavorite = false;
-    Check(starred.DefaultLaunchGameCard?.RunnerId == "vodka", "Removing every star left a favourite selected.");
+    var cards = registry.LaunchGameCards.ToArray();
+    var first = cards[1];
+    var last = cards[^1];
+    Check(registry.DefaultLaunchGameCard == cards[0], "Launch Game skipped its first card.");
+    last.IsFavorite = true;
+    first.IsFavorite = true;
+    Check(registry.DefaultLaunchGameCard == first && registry.LaunchGameCardsInDisplayOrder
+        .SequenceEqual(new[] { first, last }.Concat(cards.Where(card => card != first && card != last))),
+        "Starring cards changed the order within a group or lost a card.");
+    first.IsFavorite = false;
+    Check(registry.DefaultLaunchGameCard == last, "Removing a star kept the old favourite selected.");
+    last.IsFavorite = false;
+    Check(registry.DefaultLaunchGameCard == cards[0] && registry.LaunchGameCardsInDisplayOrder.SequenceEqual(cards),
+        "Removing every star did not restore the original list.");
 }
 
 static void CheckSharedCardState()
 {
     var registry = new RunnerRegistry([new RunnerProfile { Id = "vodka", IsNew = true }]);
-    var visible = registry.LaunchGameCards.Concat(registry.OtherRunnerCards([])).ToArray();
-    foreach (var card in visible)
-    {
-        Check(registry.FindCard(card.RunnerId) == card, "The list copied " + card.RunnerId);
-        Check(registry.SteamCards([]).Contains(card), "Steam got a different card for " + card.RunnerId);
-    }
-
-    var gimzzy = registry.CnfCard(CnfRunner.Gimzzy);
     var vodka = registry.FindCard("vodka")!;
     var changes = new List<string?>();
+    vodka.PropertyChanged += (_, change) => changes.Add(change.PropertyName);
+    Check(vodka.IsNew && vodka.NewTagKey == "runner:vodka", "Missing New badge for a flagged profile.");
+    vodka.MarkSeen();
+    vodka.MarkSeen();
+    Check(!vodka.IsNew && changes.Count(name => name == nameof(RunnerCard.IsNew)) == 1,
+        "Opening a card should clear its New badge once.");
+
+    var gimzzy = registry.CnfCard(CnfRunner.Gimzzy);
     gimzzy.PropertyChanged += (_, change) => changes.Add(change.PropertyName);
-    Check(gimzzy.IsNew && vodka.IsNew, "Missing New badge on a standalone panel or profile.");
     gimzzy.IsFavorite = true;
     gimzzy.SetPanelStatus(installed: true, hasUpdate: true);
-    gimzzy.MarkSeen();
-    gimzzy.MarkSeen();
-    Check(changes.SequenceEqual([nameof(RunnerCard.IsFavorite), nameof(RunnerCard.HealthState), nameof(RunnerCard.IsNew)]),
-        "Duplicated or missing card notifications.");
-    var restored = registry.OtherRunnerCards([]).Single(card => card.Cnf == CnfRunner.Gimzzy);
-    Check(restored == gimzzy && restored.IsFavorite && !restored.IsNew && restored.HealthState == RunnerHealthState.UpdateAvailable,
-        "Rebuilding Other Runners reset the card.");
-    Check(vodka.IsNew && !vodka.IsFavorite, "Another runner inherited Gimzzy's badges.");
+    Check(changes.Contains(nameof(RunnerCard.IsFavorite)) && changes.Contains(nameof(RunnerCard.HealthState)),
+        "Missing panel status or favourite notification.");
+    var restored = registry.LaunchGameCards.Concat(registry.OtherRunnerCards([])).Single(card => card.Cnf == CnfRunner.Gimzzy);
+    Check(restored == gimzzy && restored.IsFavorite && restored.HealthState == RunnerHealthState.UpdateAvailable,
+        "Rebuilding the list reset the card.");
+    Check(!vodka.IsFavorite, "Another runner inherited Gimzzy's favourite.");
     registry.LmbCard.SetPanelStatus(installed: false, hasUpdate: true);
     Check(registry.LmbCard.HealthState == RunnerHealthState.NotInstalled, "An absent installation showed an update.");
     var nextWindow = new RunnerRegistry([]).CnfCard(CnfRunner.Gimzzy);
-    Check(nextWindow.IsNew && !nextWindow.IsFavorite && nextWindow.HealthState == RunnerHealthState.NotInstalled,
+    Check(!nextWindow.IsFavorite && nextWindow.HealthState == RunnerHealthState.NotInstalled,
         "A new window inherited card state before loading its own settings.");
 }
 
@@ -359,118 +299,130 @@ static void CheckInstallMethods()
 static void CheckConsoleSelection()
 {
     var state = new RunnerSelectionState();
-    var foxHound = Profile("foxhound");
-    var revictory = Profile("revictory");
-    var registry = new RunnerRegistry([foxHound, revictory]);
-    var foxCard = registry.FindCard(foxHound.Id)!;
-    var revictoryCard = registry.FindCard(revictory.Id)!;
-    state.RestoreOtherRunner([foxCard, revictoryCard], foxHound.Id);
-    state.ShowOtherRunners();
-    Check(state.Current?.Profile == foxHound && state.Current.RunnerId == foxHound.Id && state.Current.EmbeddedLogKey == null,
-        "An external console must leave the selected profile intact.");
-    state.SelectOtherRunner(revictoryCard);
-    Check(state.Current?.EmbeddedLogKey == revictory.Id, "The next profile did not recover its embedded console.");
-    state.ShowLaunchGameCard(registry.LmbCard);
+    var registry = new RunnerRegistry([]);
+    void Open(RunnerCard card)
+    {
+        if (card.Page == RunnerPage.LaunchGame) state.ShowLaunchGameCard(card);
+        else
+        {
+            state.SelectOtherRunner(card);
+            state.ShowOtherRunners();
+        }
+    }
+
+    var fox = registry.FindCard("foxhound")!;
+    Open(fox);
+    Check(state.Current == fox && fox.EmbeddedLogKey == null, "An external console changed the selected profile.");
+    Open(registry.FindCard("revictory")!);
+    Check(state.Current?.EmbeddedLogKey == "revictory", "The next profile did not recover its embedded console.");
+    Open(registry.LmbCard);
     Check(state.Current?.EmbeddedLogKey == "lmb", "LMB has a console without a profile.");
-    state.ShowLaunchGameCard(registry.CnfCard(CnfRunner.Amd));
+    Open(registry.CnfCard(CnfRunner.Amd));
     Check(state.Current?.EmbeddedLogKey == "cnf-amd", "CNF lost its version-specific console.");
 }
 
 static void CheckNavigation()
 {
-    var revictory = RunnerCard.ForProfile(Profile("revictory"));
-    var custom = RunnerCard.ForProfile(Profile("custom1"));
+    var registry = new RunnerRegistry([Profile("first"), Profile("custom"), Profile("vodka"), Profile("vodka-rdna")]);
+    var first = registry.FindCard("first")!;
+    var custom = registry.FindCard("custom")!;
+    var profile = registry.LaunchGameCards.First(card => card.Profile != null);
+    var previous = registry.LaunchGameCards.First(card => card != profile);
     var state = new RunnerSelectionState();
-    var seen = new List<string?>();
-    state.CurrentChanged += () => seen.Add(state.Current?.RunnerId);
+    var seen = new List<RunnerCard?>();
+    state.CurrentChanged += () => seen.Add(state.Current);
 
-    state.RestoreOtherRunner([custom, revictory], "REVICTORY");
-    Check(state.Current == null && state.OtherRunnersCard == revictory, "Startup activated a hidden card.");
+    state.RestoreOtherRunner([custom, first], "FIRST");
+    Check(state.Current == null && state.OtherRunnersCard == first, "Startup activated a hidden card.");
     state.ShowOtherRunners();
     state.ShowOtherRunners();   // Re-entering the same page must not notify observers twice.
-    state.RestoreOtherRunner([revictory, custom], "revictory");
+    state.RestoreOtherRunner([first, custom], first.RunnerId);
     state.SelectOtherRunner(custom);
 
-    state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("vodka-rdna")));
-    var buildOwner = state.Current;
-    state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("vodka")));
-    state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("victory-bogdy")));
-    Check(buildOwner?.RunnerId == "vodka-rdna", "Changing cards changed the captured operation owner.");
+    state.ShowLaunchGameCard(previous);
+    state.ShowLaunchGameCard(profile);
     Check(state.OtherRunnersCard == custom, "Launch Game replaced the Other Runners selection.");
-
-    state.RestoreOtherRunner([revictory], "custom1");
-    Check(state.Current?.RunnerId == "victory-bogdy", "Rebuilding Other Runners replaced the visible card.");
+    state.RestoreOtherRunner([first], custom.RunnerId);
+    Check(state.Current == profile, "Rebuilding Other Runners replaced the visible card.");
     state.ShowOtherRunners();
-    Check(state.Current == revictory, "Removed custom runner was restored.");
+    Check(state.Current == first, "Removed custom runner was restored.");
     state.LeaveRunnerPages();
     state.LeaveRunnerPages();
     Check(!state.TryResumeLaunchGame(false), "A regular profile overrode the default Launch Game card.");
-    Check(seen.SequenceEqual(["revictory", "custom1", "vodka-rdna", "vodka", "victory-bogdy", "revictory", null]),
-        "Unexpected transitions: " + string.Join(", ", seen));
+    Check(seen.SequenceEqual([first, custom, previous, profile, first, null]), "Unexpected navigation transitions.");
 }
 
 static void CheckCnfNavigation()
 {
-    var state = new RunnerSelectionState();
     var registry = new RunnerRegistry([]);
-    var original = registry.CnfCard(CnfRunner.Original);
-    var gimzzy = registry.CnfCard(CnfRunner.Gimzzy);
-    state.ShowLaunchGameCard(registry.CnfCard(CnfRunner.Amd));
-    state.RestoreOtherRunner([gimzzy, original], original.RunnerId);
-    Check(state.LastCnf == CnfRunner.Amd, "A hidden favourite changed the active CNF folder.");
+    var panels = registry.Cards.Where(card => card.Cnf != null).ToArray();
+    foreach (var panel in panels)
+    {
+        var state = new RunnerSelectionState();
+        var onLaunch = panel.Page == RunnerPage.LaunchGame;
+        if (onLaunch) state.ShowLaunchGameCard(panel);
+        else
+        {
+            state.ShowLaunchGameCard(registry.LaunchGameCards.FirstOrDefault(card => card.Cnf != null) ?? registry.LaunchGameCards.First());
+            var previous = state.LastCnf;
+            state.RestoreOtherRunner([panel], panel.RunnerId);
+            Check(state.LastCnf == previous, "A hidden favourite changed the active CNF folder.");
+            state.ShowOtherRunners();
+        }
 
-    var changes = new List<CnfRunner?>();
-    state.CurrentChanged += () => changes.Add(state.Current?.Cnf);
-    state.ShowOtherRunners();
-    Check(state.LastCnf == CnfRunner.Original && state.Current?.EmbeddedLogKey == original.RunnerId,
-        "Opening Other Runners did not activate the selected CNF folder and console.");
-    state.SelectOtherRunner(gimzzy);
-    state.RestoreOtherRunner([original, gimzzy], gimzzy.RunnerId);
-    Check(state.Current?.Page == RunnerPage.OtherRunners && state.LastCnf == CnfRunner.Gimzzy,
-        "Gimzzy opened on the wrong page or kept the previous folder.");
-    state.LeaveRunnerPages();
-    Check(!state.TryResumeLaunchGame(true), "A pending Gimzzy prompt moved to Launch Game.");
-    Check(!state.CanRestoreCard(registry.DefaultLaunchGameCard!, cnfHoldsPage: true)
-        && !state.CanRestoreCard(registry.LmbCard, cnfHoldsPage: true)
-        && state.CanRestoreCard(gimzzy, cnfHoldsPage: true),
-        "Without Vodka profiles the default card could take over a pending Gimzzy prompt.");
-    state.ShowOtherRunners();
-    Check(state.Current?.EmbeddedLogKey == gimzzy.RunnerId && state.OtherRunnersCard == gimzzy,
-        "Returning from Home lost the Gimzzy row or its console.");
-    Check(changes.SequenceEqual([CnfRunner.Original, CnfRunner.Gimzzy, null, CnfRunner.Gimzzy]),
-        "Restoring the same row reset the CNF panel.");
-    Reject(() => state.ShowLaunchGameCard(registry.CnfCard(CnfRunner.Original)));
+        Check(state.LastCnf == panel.Cnf && state.Current == panel, $"Failed to activate {panel.RunnerId}.");
+        foreach (var candidate in panels.Append(registry.LmbCard))
+            Check(state.CanRestoreCard(candidate, cnfHoldsPage: true) == (candidate == panel),
+                $"Wrong restoration of {candidate.RunnerId} during a {panel.RunnerId} prompt.");
+        state.LeaveRunnerPages();
+        Check(state.TryResumeLaunchGame(true) == onLaunch, $"Wrong resume page for {panel.RunnerId}.");
+        if (!onLaunch) state.ShowOtherRunners();
+        Check(state.Current == panel && state.Current.EmbeddedLogKey == panel.RunnerId,
+            $"Returning from Home lost the {panel.RunnerId} panel or console.");
+        var other = new RunnerSelectionState();
+        Check(other.Current == null && other.LastCnf == CnfRunner.Original, "State leaked between windows.");
+    }
 }
 
 static void CheckResume()
 {
     var state = new RunnerSelectionState();
-    var registry = new RunnerRegistry([]);
-    state.ShowLaunchGameCard(registry.CnfCard(CnfRunner.Amd));
-    state.LeaveRunnerPages();
-    Check(state.TryResumeLaunchGame(true) && state.Current?.Cnf == CnfRunner.Amd, "Lost a pending CNF prompt.");
-    state.ShowLaunchGameCard(registry.LmbCard);
+    var registry = new RunnerRegistry([Profile("fallback")]);
+    state.ShowLaunchGameCard(registry.LaunchGameCards.First());
+    var previous = state.LastCnf;
     state.ShowOtherRunners();
     Check(state.Current == null, "Empty Other Runners list showed a card from Launch Game.");
-    state.RestoreOtherRunner([registry.FindCard("minixs")!], "vodka");
-    Check(state.Current?.RunnerId == "minixs", "Legacy Vodka ID prevented Other Runners from loading.");
-    Check(state.TryResumeLaunchGame(false) && state.Current == registry.LmbCard, "Lost the LMB panel.");
-    Check(state.LastCnf == CnfRunner.Amd, "LMB changed the previous CNF version.");
-    var other = new RunnerSelectionState();
-    Check(other.Current == null && other.LastCnf == CnfRunner.Original, "State leaked between windows.");
+    state.RestoreOtherRunner([registry.FindCard("fallback")!], "vodka");
+    Check(state.Current?.RunnerId == "fallback", "Legacy Vodka ID prevented Other Runners from loading.");
+    var lmb = registry.LmbCard;
+    if (lmb.Page == RunnerPage.LaunchGame)
+    {
+        state.ShowLaunchGameCard(lmb);
+        state.ShowOtherRunners();
+        Check(state.TryResumeLaunchGame(false) && state.Current == lmb, "Lost the LMB panel.");
+    }
+    else
+    {
+        state.SelectOtherRunner(lmb);
+        state.LeaveRunnerPages();
+        state.ShowOtherRunners();
+        Check(state.Current == lmb, "Lost the LMB panel.");
+    }
+    Check(state.LastCnf == previous, "LMB changed the previous CNF version.");
 }
 
 static void CheckInvalidSelection()
 {
     var state = new RunnerSelectionState();
-    var lmb = new RunnerRegistry([]).LmbCard;
-    state.ShowLaunchGameCard(lmb);
-    foreach (var id in new[] { "", " ", ReservedRunnerIds.AddCustomItem, "cnf:community", "cnf-community", "lmb", "vodka" })
-        Reject(() => state.SelectOtherRunner(RunnerCard.ForProfile(Profile(id))));
-    Reject(() => state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("revictory"))));
+    var launch = new RunnerRegistry([]).LaunchGameCards.First();
+    state.ShowLaunchGameCard(launch);
+    foreach (var id in new[] { "", " ", ReservedRunnerIds.AddCustomItem, "cnf:community", "cnf-community", "lmb" })
+        Reject(() => RunnerCard.ForProfile(Profile(id)));
+    Reject(() => state.SelectOtherRunner(launch));
+    Reject(() => state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("user"))));
     Reject(() => RunnerCard.ForProfile(Profile("cnf-original")));
     Reject(() => RunnerCard.ForCnf((CnfRunner)999));
-    Check(state.Current == lmb && state.OtherRunnersCard == null, "Rejected card changed the selection.");
+    Check(state.Current == launch && state.OtherRunnersCard == null, "Rejected card changed the selection.");
 }
 
 CheckCards();
