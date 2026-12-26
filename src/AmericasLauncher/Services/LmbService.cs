@@ -51,6 +51,7 @@ public static class LmbService
             log("Larp More Better needs its setup first. Finish it in the LMB window, then press Play again.");
             using var setup = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LauncherExe)
             { WorkingDirectory = Root, UseShellExecute = true });
+            if (setup != null) await FollowLogsAsync(setup.WaitForExitAsync(), log);
             return 0;
         }
 
@@ -65,9 +66,59 @@ public static class LmbService
             args.Add("--profile");
             args.Add(profile);
         }
-        var code = await LmbProcess.RunExeAsync(LauncherExe, args, Root, log, pauseMessage);
+        var run = LmbProcess.RunExeAsync(LauncherExe, args, Root, log, pauseMessage);
+        await FollowLogsAsync(run, log);
+        var code = await run;
         if (code == 0) MarkProfileApplied(profile);
         return code;
+    }
+
+    /// <summary>
+    /// Copies what LMB writes to its own log files (logs\ in the install folder) into the launcher's log until
+    /// <paramref name="until"/> finishes. Only what is written from now on is shown.
+    /// </summary>
+    private static async Task FollowLogsAsync(Task until, Action<string> log)
+    {
+        var folder = Path.Combine(Root, "logs");
+        var started = DateTime.UtcNow.AddSeconds(-2);
+        // launcher.log and native-setup.log are appended to; the play logs are new files for each start.
+        var positions = new Dictionary<string, long>();
+        foreach (var name in new[] { "launcher.log", "native-setup.log" })
+            positions[name] = new FileInfo(Path.Combine(folder, name)) is { Exists: true } info ? info.Length : 0;
+        positions["play.log"] = 0;
+        positions["play.log.err"] = 0;
+
+        while (true)
+        {
+            var last = until.IsCompleted;
+            foreach (var name in new List<string>(positions.Keys))
+                positions[name] = CopyNewLines(Path.Combine(folder, name), positions[name], started, log);
+            if (last) return;
+            await Task.WhenAny(until, Task.Delay(1000));
+        }
+    }
+
+    /// <summary>Logs the complete lines after <paramref name="position"/> and returns the new position.</summary>
+    private static long CopyNewLines(string path, long position, DateTime started, Action<string> log)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.LastWriteTimeUtc < started) return position;
+            // Delete sharing lets LMB rename the file while it is being read.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (stream.Length < position) position = 0;
+            if (stream.Length - position > 65536) position = stream.Length - 65536;
+            stream.Position = position;
+            var bytes = new byte[stream.Length - position];
+            var read = stream.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
+            var end = read > 0 ? Array.LastIndexOf(bytes, (byte)'\n', read - 1, read) : -1;
+            if (end < 0) return position;
+            foreach (var line in System.Text.Encoding.UTF8.GetString(bytes, 0, end).Split('\n'))
+                if (line.Trim().Length > 0) log($"[{Path.GetFileName(path)}] {line.TrimEnd()}");
+            return position + end + 1;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return position; }
     }
 
     /// <summary>The hardware reading of larp-launcher.exe --hardware-json, or null when it cannot be read.</summary>
