@@ -81,12 +81,17 @@ public static class LmbService
     {
         var folder = Path.Combine(Root, "logs");
         var started = DateTime.UtcNow.AddSeconds(-2);
-        // launcher.log and native-setup.log are appended to; the play logs are new files for each start.
-        var positions = new Dictionary<string, long>();
-        foreach (var name in new[] { "launcher.log", "native-setup.log" })
-            positions[name] = new FileInfo(Path.Combine(folder, name)) is { Exists: true } info ? info.Length : 0;
-        positions["play.log"] = 0;
-        positions["play.log.err"] = 0;
+        // launcher.log is appended to. The other logs are new files for each setup or start, and the game's own
+        // startup log is in the install folder itself, not in logs\.
+        var appended = new FileInfo(Path.Combine(folder, "launcher.log"));
+        var positions = new Dictionary<string, long>
+        {
+            [appended.Name] = appended.Exists ? appended.Length : 0,
+            ["native-setup.log"] = 0,
+            ["play.log"] = 0,
+            ["play.log.err"] = 0,
+            [Path.Combine("..", "larp-startup.log")] = 0,
+        };
 
         while (true)
         {
