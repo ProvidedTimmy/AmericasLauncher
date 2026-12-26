@@ -29,7 +29,7 @@ public partial class MainWindow
         new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
         new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
         new(BuiltInRunners.VodkaRdna, () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
-        new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
+        new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka-continued.exe", ""),
         new(BuiltInRunners.Bogdy, () => RuntimeBogdyProfile() is { } profile ? VodkaOutputDir(profile) : null, "victory-amd.exe", ""),
         new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe", ""),
         // LMB: its bin folder is the runtime folder. From v0.9.0 larp.exe is not in bin, so the launcher marks the install.
