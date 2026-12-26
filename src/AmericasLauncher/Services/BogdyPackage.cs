@@ -9,8 +9,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// VIctory - Bogdy as a ready-made package, the way Darner is installed: the newest release tag that starts with "v"
-/// (launcher-* tags are the launcher, not the game) is downloaded as its zip parts, joined, unpacked into
+/// The AMD card installs the newest compatible VIctory - Bogdy package. Its zip parts are joined, unpacked into
 /// %LOCALAPPDATA%\VIctoryBogdy and played with that folder's PLAY.cmd. Nothing is built.
 /// </summary>
 internal static class BogdyPackage
@@ -51,10 +50,20 @@ internal static class BogdyPackage
     /// <summary>One release: its tag, the zip's file name and the zip's parts in order (one part for a single zip).</summary>
     public sealed record Release(string Tag, string ZipName, IReadOnlyList<Asset> Parts);
 
-    /// <summary>Every release with a package, newest first. Launcher and other tags, drafts and releases without a zip are left out.</summary>
+    /// <summary>Packages for the AMD card, newest first.</summary>
     public static async Task<IReadOnlyList<Release>> ListAsync(CancellationToken ct = default)
     {
         var json = await VodkaSource.Http.GetStringAsync(ApiUrl, ct);
+        return AmdReleases(json);
+    }
+
+    internal static IReadOnlyList<Release> AmdReleases(string json)
+    {
+        // The same feed publishes bogdy-engine.exe for NVIDIA. This
+        // installer needs victory-amd.exe, even on a PC with both GPUs.
+        static bool IsNvidia(string value) =>
+            value.Split('-', '.', '_').Contains("nvidia", StringComparer.OrdinalIgnoreCase);
+
         using var doc = JsonDocument.Parse(json);
         var list = new List<Release>();
         if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
@@ -62,13 +71,15 @@ internal static class BogdyPackage
         {
             if (r.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) continue;
             var tag = Text(r, "tag_name");
-            if (tag.Length < 2 || tag[0] != 'v' || !char.IsDigit(tag[1])) continue;
+            if (tag.Length < 2 || tag[0] != 'v' || !char.IsDigit(tag[1]) || IsNvidia(tag)) continue;
             var assets = new List<Asset>();
             if (r.TryGetProperty("assets", out var a) && a.ValueKind == JsonValueKind.Array)
                 foreach (var asset in a.EnumerateArray())
                 {
+                    var name = Text(asset, "name");
+                    if (IsNvidia(name)) continue;
                     var size = asset.TryGetProperty("size", out var s) && s.TryGetInt64(out var n) ? n : 0;
-                    assets.Add(new Asset(Text(asset, "name"), Text(asset, "browser_download_url"), size));
+                    assets.Add(new Asset(name, Text(asset, "browser_download_url"), size));
                 }
             if (PartsOf(assets) is { } parts) list.Add(new Release(tag, parts.zip, parts.files));
         }
