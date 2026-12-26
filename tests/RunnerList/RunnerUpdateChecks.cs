@@ -137,6 +137,24 @@ internal static class RunnerUpdateChecks
 
     private static void CheckBogdyVersions()
     {
+        const string feed = """
+            [
+              {"tag_name":"launcher-v2.7.0","assets":[{"name":"launcher.zip"}]},
+              {"tag_name":"v1.0.2-nvidia","assets":[{"name":"engine.zip.001"}]},
+              {"tag_name":"v3.1.2","assets":[{"name":"victory-bogdy-NVIDIA-1.0.2-windows-x64.zip.001"}]},
+              {"tag_name":"v3.1.1","assets":[
+                {"name":"victory-bogdy-nvidia-1.0.2-windows-x64.zip.001"},
+                {"name":"victory-bogdy-v3.1.1-windows-x64-x86-64-v3.zip.002"},
+                {"name":"victory-bogdy-v3.1.1-windows-x64-x86-64-v3.zip.001"}]},
+              {"tag_name":"v3.1.0","assets":[{"name":"older.zip"}]}
+            ]
+            """;
+        var packages = BogdyPackage.AmdReleases(feed);
+        if (packages.Count != 2 || packages[0].Tag != "v3.1.1" || packages[1].Tag != "v3.1.0" ||
+            packages[0].ZipName != "victory-bogdy-v3.1.1-windows-x64-x86-64-v3.zip" ||
+            packages[0].Parts.Count != 2 || !packages[0].Parts[0].Name.EndsWith(".001"))
+            throw new Exception("Bogdy must offer only AMD packages, newest first, with the matching parts in order.");
+
         var update = new RunnerService.BogdyUpdate(true, "v1", "v2");
         if (update.Status != UpdateStatus.UpdateAvailable ||
             (update with { InstalledTag = "V2" }).Status != UpdateStatus.UpToDate ||
