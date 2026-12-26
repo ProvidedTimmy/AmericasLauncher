@@ -56,6 +56,26 @@ try
     File.WriteAllText(Path.Combine(empty, "build.exe"), "build");
     RunnerCleanup.RemoveBuild(empty);
     if (Directory.Exists(empty)) throw new Exception("Empty build folder was kept.");
+
+    var coroq = Path.Combine(root, "coroq");
+    string MakeCoroq(string relative)
+    {
+        var path = Path.Combine(coroq, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, relative);
+        return path;
+    }
+    var coroqEngine = MakeCoroq("native/coroq-engine.exe");
+    var coroqCache = MakeCoroq("cache/shader.bin");
+    var coroqState = MakeCoroq("coroq.json");
+    var coroqSave = MakeCoroq("data/slot0.sav");
+    if (RunnerCleanup.IsKeptLeftover(coroq)) throw new Exception("Installed Coroq folder was marked leftover.");
+    RunnerCleanup.RemoveBuild(coroq);
+    if (File.Exists(coroqEngine) || File.Exists(coroqCache) || File.Exists(coroqState))
+        throw new Exception("Coroq build or cache files remained after RemoveBuild.");
+    if (File.ReadAllText(coroqSave) != "data/slot0.sav" || !RunnerCleanup.IsKeptLeftover(coroq))
+        throw new Exception("Coroq kept player files were not preserved as leftover.");
+
     Console.WriteLine("Runner cleanup checks passed.");
 }
 finally

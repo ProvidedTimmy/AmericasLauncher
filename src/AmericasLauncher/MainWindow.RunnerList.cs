@@ -234,6 +234,7 @@ public partial class MainWindow
     }
 
     private static bool IsMiniXs(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.MiniXs;
+    private static bool IsCoroq(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.Coroq;
     private static bool IsFoxHound(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.FoxHound;
     private static bool IsReVIctory(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.ReVictory;
 

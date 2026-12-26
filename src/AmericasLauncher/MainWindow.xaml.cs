@@ -1899,7 +1899,7 @@ public partial class MainWindow : Window
     }
 
     private sealed record RunnerStorageItem(RunnerProfile? Profile, string Name, string SizeText, bool CanDelete,
-        string Location = "", CnfRunner? Cnf = null);
+        string Location = "", CnfRunner? Cnf = null, bool IsCoroq = false);
 
     private async void RefreshStorage_Click(object sender, RoutedEventArgs e) => await RefreshStorageAsync();
 
@@ -1921,6 +1921,7 @@ public partial class MainWindow : Window
             // A Custom Runner without a link is not shown here.
             var list = _profiles.Where(profile => !profile.IsCustom).Select(StorageItemFor).ToList();
             list.AddRange(Enum.GetValues<CnfRunner>().Select(CnfStorageItem));
+            list.Add(CoroqStorageItem());
             list.AddRange(_profiles.Where(profile => profile.IsCustom && !string.IsNullOrWhiteSpace(profile.GitUrl)).Select(StorageItemFor));
             return (cBytes, list);
         });
@@ -1934,6 +1935,12 @@ public partial class MainWindow : Window
         VodkaCachePathText.Text = vodkaCache;
         VodkaCacheSizeText.Text = Directory.Exists(vodkaCache) ? RunnerService.FormatBytes(vodkaCacheBytes) : "0 B";
         DeleteVodkaCacheButton.IsEnabled = Directory.Exists(vodkaCache);
+
+        var vodkaContinuedCache = VodkaContinuedCacheDir();
+        var vodkaContinuedCacheBytes = await Task.Run(() => RunnerService.GetDirectorySize(vodkaContinuedCache));
+        VodkaContinuedCachePathText.Text = vodkaContinuedCache;
+        VodkaContinuedCacheSizeText.Text = Directory.Exists(vodkaContinuedCache) ? RunnerService.FormatBytes(vodkaContinuedCacheBytes) : "0 B";
+        DeleteVodkaContinuedCacheButton.IsEnabled = Directory.Exists(vodkaContinuedCache);
         RunnerStorageList.ItemsSource = items.Select(item => item with
         {
             CanDelete = item.CanDelete && (item.Profile is { } profile
@@ -1987,6 +1994,16 @@ public partial class MainWindow : Window
             exists, folder, runner);
     }
 
+    /// <summary>Coroq's row in Installed Runners: %LOCALAPPDATA%\coroq, deletable when build files exist.</summary>
+    private static RunnerStorageItem CoroqStorageItem()
+    {
+        var folder = CoroqService.Dir;
+        var exists = CoroqService.IsInstalled || (Directory.Exists(folder) && !RunnerCleanup.IsKeptLeftover(folder));
+        return new RunnerStorageItem(null, BuiltInRunners.Coroq.Title,
+            exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(folder)) : "Not installed",
+            exists, folder, IsCoroq: true);
+    }
+
     /// <summary>Shows one shared cache row: the cache folder inside a CNF runner's folder.</summary>
     private static async Task RefreshCacheRowAsync(string folder, Controls.PathChip pathText, System.Windows.Controls.TextBlock sizeText, System.Windows.Controls.Button deleteButton, System.Windows.Controls.TextBlock loadingText)
     {
@@ -2010,7 +2027,13 @@ public partial class MainWindow : Window
 
     private async void DeleteDarnerCache_Click(object sender, RoutedEventArgs e) => await DeleteCacheAsync(DarnerCacheDir, BuiltInRunners.Darner.Title);
 
+    private static string VodkaContinuedCacheDir() =>
+        Path.Combine(RunnerService.VodkaContinuedRoot, "cache");
+
     private async void DeleteVodkaCache_Click(object sender, RoutedEventArgs e) => await DeleteCacheAsync(VodkaCacheDir(), BuiltInRunners.Vodka.Title);
+
+    private async void DeleteVodkaContinuedCache_Click(object sender, RoutedEventArgs e) =>
+        await DeleteCacheAsync(VodkaContinuedCacheDir(), BuiltInRunners.VodkaContinued.Title);
 
     private async void DeletePipelineCache_Click(object sender, RoutedEventArgs e) =>
         await DeleteCacheAsync(RunnerService.PipelineCacheDir, "pipeline / shader");
@@ -2018,6 +2041,11 @@ public partial class MainWindow : Window
     private async void DeleteRunner_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button { Tag: RunnerStorageItem item }) return;
+        if (item.IsCoroq)
+        {
+            await DeleteCoroqFolderAsync();
+            return;
+        }
         if (item.Profile is null)
         {
             await DeleteCnfFolderAsync(item);
@@ -2110,6 +2138,29 @@ public partial class MainWindow : Window
 
     private void DarnerUninstall_Click(object sender, RoutedEventArgs e) => DarnerDeleteExe_Click(sender, e);
 
+    private async Task DeleteCoroqFolderAsync()
+    {
+        if (_coroqBusy || _coroqRunning || !StorageIdle()) return;
+        var folder = CoroqService.Dir;
+        bool StillOwned() => !_coroqBusy && !_coroqRunning && Directory.Exists(folder) && !IsPlayerRunnerPath(folder);
+        try
+        {
+            if (!StillOwned() || !await RemoveStorageFolderAsync(folder,
+                    "Delete Coroq's installed files? Clearing the checkbox also deletes saves, settings and mods in this folder.",
+                    offerKeep: true, stillOwned: StillOwned)) return;
+            _coroqStatus = "";
+            SyncPageRunnerStates();
+            RefreshLocationBars();
+            await RefreshStorageAsync();
+            await RefreshVersionAsync();
+            await CheckAllRunnersHealthAsync();
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show("Failed to delete Coroq: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private async void Uninstall_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedProfile is not { } profile || RunnerService.LinkedExe(profile) != null
@@ -2122,6 +2173,7 @@ public partial class MainWindow : Window
         if (actions.IsBusy() || actions.IsRunning()) return;
         if (IsDarnerProfile(profile)) { DarnerDeleteExe_Click(sender, e); return; }
         if (IsReVIctory(profile)) { ReVIctoryDeleteExe_Click(sender, e); return; }
+        if (IsCoroq(profile)) { await DeleteCoroqFolderAsync(); return; }
         if (!IsFoxHound(profile) || !FoxHoundInstalled) return;
         var folder = FoxHoundRoot;
         bool StillOwned() => FoxHoundInstalled && folder == FoxHoundRoot && !IsPlayerRunnerPath(folder);
