@@ -38,6 +38,33 @@ public static class LmbService
     /// <summary>The preset the launcher applied last. Its --profile overwrites lmb.toml, so it is passed only when it changes.</summary>
     private static string AppliedProfileFile => Path.Combine(Root, "al-applied-profile.txt");
 
+    /// <summary>Written by an update: LMB's setup has to run again before the game can start.</summary>
+    private static string SetupNeededFile => Path.Combine(Root, "al-setup-needed.txt");
+
+    /// <summary>Opens LMB's own window, which runs the setup, and waits until it is closed.</summary>
+    private static async Task RunSetupAsync(Action<string> log)
+    {
+        var started = DateTime.UtcNow.AddSeconds(-2);
+        var engine = EngineStamp();
+        using var setup = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LauncherExe)
+        { WorkingDirectory = Root, UseShellExecute = true });
+        if (setup != null) await FollowLogsAsync(setup.WaitForExitAsync(), log);
+
+        // Closing the window without running the setup keeps the mark, so the next start opens it again.
+        var setupLog = new FileInfo(Path.Combine(Root, "logs", "native-setup.log"));
+        if (File.Exists(EngineExe) && (EngineStamp() != engine || setupLog.Exists && setupLog.LastWriteTimeUtc >= started))
+        {
+            try { File.Delete(SetupNeededFile); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private static (DateTime, long) EngineStamp()
+    {
+        var info = new FileInfo(EngineExe);
+        return info.Exists ? (info.LastWriteTimeUtc, info.Length) : default;
+    }
+
     /// <summary>
     /// Starts LMB like its own window does: the hardware is read first and passed as --hardware (the window passes its
     /// own reading, and without it frame generation is not offered), and --profile is passed only when the preset
@@ -45,13 +72,12 @@ public static class LmbService
     /// </summary>
     public static async Task<int> PlayAsync(string profile, Action<string> log, string pauseMessage)
     {
-        // Before Native Setup there is no game to start: open LMB's own window, which runs the setup.
-        if (UsesNativeSetup && !File.Exists(EngineExe))
+        // Before Native Setup there is no game to start, and after an update larp.exe is the old one:
+        // open LMB's own window, which runs the setup.
+        if (UsesNativeSetup && (!File.Exists(EngineExe) || File.Exists(SetupNeededFile)))
         {
             log("Larp More Better needs its setup first. Finish it in the LMB window, then press Play again.");
-            using var setup = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LauncherExe)
-            { WorkingDirectory = Root, UseShellExecute = true });
-            if (setup != null) await FollowLogsAsync(setup.WaitForExitAsync(), log);
+            await RunSetupAsync(log);
             return 0;
         }
 
@@ -66,9 +92,24 @@ public static class LmbService
             args.Add("--profile");
             args.Add(profile);
         }
-        var run = LmbProcess.RunExeAsync(LauncherExe, args, Root, log, pauseMessage);
-        await FollowLogsAsync(run, log);
+        // An update made outside this launcher is only known from LMB's own error message.
+        var outdated = false;
+        void Watch(string line)
+        {
+            if (line.Contains("run setup again", StringComparison.OrdinalIgnoreCase)) outdated = true;
+            log(line);
+        }
+        var run = LmbProcess.RunExeAsync(LauncherExe, args, Root, Watch, pauseMessage);
+        await FollowLogsAsync(run, Watch);
         var code = await run;
+        if (outdated && UsesNativeSetup)
+        {
+            log("Larp More Better was updated and needs its setup again. Finish it in the LMB window, then press Play again.");
+            try { File.WriteAllText(SetupNeededFile, InstalledVersion() ?? ""); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            await RunSetupAsync(log);
+            return code;
+        }
         if (code == 0) MarkProfileApplied(profile);
         return code;
     }
@@ -286,8 +327,15 @@ public static class LmbService
             while (Directory.GetFiles(source).Length == 0 && Directory.GetDirectories(source).Length == 1)
                 source = Directory.GetDirectories(source)[0];
             log("Copying files...");
+            var previous = InstalledVersion();
             CopyTree(source, Root);
             File.WriteAllText(VersionFile, release.Version);
+            // An update over a set-up install leaves the old larp.exe behind: run the setup again.
+            if (previous != null && previous != release.Version && UsesNativeSetup && File.Exists(EngineExe))
+            {
+                File.WriteAllText(SetupNeededFile, release.Version);
+                log("The setup runs again the next time you press Launch.");
+            }
         }
         finally
         {
