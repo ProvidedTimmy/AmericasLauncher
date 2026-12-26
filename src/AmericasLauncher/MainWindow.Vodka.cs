@@ -607,6 +607,19 @@ public partial class MainWindow
         ("timecycle_quality", "medium"),
     ];
 
+    /// <summary>Vodka Continued's own PS5 Pro values (its launcher, graphics-presets.ts proDetail), where they
+    /// differ from VODKA 0.8.0.</summary>
+    private static readonly (string Key, string Value)[] VodkaContinuedProSettings = VodkaProSettings
+        .Select(s => (s.Key, Value: s.Key switch
+        {
+            "reflection_quality" or "ped_max_texture_quality" or "ped_prop_max_texture_quality" => "ultra",
+            "volumetrics_quality" or "texture_streaming_quality" or "weapon_max_texture_quality" => "high",
+            "vrs_enabled" => "off",
+            _ => s.Value,
+        }))
+        .Append(("full_reflections", "on"))
+        .ToArray();
+
     /// <summary>Slides the three-way VODKA switch to the saved console.</summary>
     private void ApplyVodkaConsole3(string mode)
     {
@@ -635,7 +648,7 @@ public partial class MainWindow
         WriteWithVodkaLease(profile, path, () => string.Equals(path, VodkaSettingsFile(profile), StringComparison.OrdinalIgnoreCase), () =>
         {
             var text = File.ReadAllText(path);
-            foreach (var (key, pro) in VodkaProSettings)
+            foreach (var (key, pro) in profile.Definition.Id == RunnerIds.VodkaContinued ? VodkaContinuedProSettings : VodkaProSettings)
             {
                 if (on) WriteGameValue(path, key, pro);
                 else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, "default");

@@ -1171,7 +1171,7 @@
                                                                 Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole_Click"/>
                                                     </Grid>
                                                 </Grid>
-                                                <!-- VODKA only: Series S / Series X / PS5 Pro. PS5 Pro starts as Series X with the PS5 Pro settings. -->
+                                                <!-- VODKA and Vodka Continued: Series S / Series X / PS5 Pro. PS5 Pro starts as Series X with the PS5 Pro settings. -->
                                                 <Grid x:Name="VodkaConsoleSwitch3" Width="240" Height="44" HorizontalAlignment="Left" Visibility="Collapsed">
                                                     <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
                                                     <Border CornerRadius="18" Width="76" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
