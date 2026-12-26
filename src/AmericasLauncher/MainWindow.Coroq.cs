@@ -41,6 +41,7 @@ public partial class MainWindow
     {
         PlayLabel = "▶  Launch Game",
         InstallToolTip = "Install Stable downloads the newest stable Coroq-windows-x64.zip. Select Version lets you pick any release.",
+        CanUninstall = () => CoroqService.IsInstalled && !IsPlayerRunnerPath(CoroqService.Dir)
     };
 
     private static async Task<UpdateStatus> CheckCoroqChannelAsync(string installedTag)
