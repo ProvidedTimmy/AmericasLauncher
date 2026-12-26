@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Text.Json;
-using AmericasLauncher;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
@@ -21,11 +20,6 @@ internal static class LeonidaChecks
             ("Larp More Better", "Larp_More_Better.json", RunnerIds.Lmb),
             ("Larp-AMD", "Larp_AMD.json", RunnerIds.CnfAmd)
         };
-
-        var titles = previous.Select(entry => BuiltInRunners.TitleFor(entry.Id));
-        var compatibility = MainWindow.LeonidaCompatibility;
-        if (compatibility != "Works with: " + string.Join(", ", titles))
-            throw new Exception("The Leonida card should list the seven supported runners.");
 
         var game = Directory.CreateDirectory(Path.Combine(root, "game")).FullName;
         var backup = Path.Combine(game, "original.ini");

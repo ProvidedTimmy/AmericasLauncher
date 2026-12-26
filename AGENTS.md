@@ -26,6 +26,18 @@ Windows WPF application targeting .NET 8. Application paths below are relative t
 - Use English for user-facing text and the existing `Services/Localizer.*.cs`
   tables for translations. Preserve placeholders, line breaks and surrounding spaces.
 
+## Writing regression tests
+
+- Before adding a regression test, describe the specific failure it catches
+  and explain why existing checks would miss it. Avoid changing application
+  behavior solely to make it testable.
+- Reproduce the failure with a small fixture. Set release flags such as
+  `IsNew` explicitly so a catalog update won't change the scenario.
+- Check membership and duplicates against independent inputs. Assert order
+  where users rely on it, such as profile order from `runners.json`.
+- Keep literal examples of saved IDs, old filenames and shortcut arguments
+  separate from checks of the current catalog.
+
 ## Verification
 
 Run the same checks as the build workflow from the repository root on Windows
