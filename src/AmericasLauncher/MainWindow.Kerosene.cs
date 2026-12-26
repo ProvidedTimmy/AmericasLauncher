@@ -35,7 +35,7 @@ public partial class MainWindow
             new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null,
                 "vodka-continued.exe", KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.Root : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.Root : null, Path.GetRelativePath(LmbService.Root, LmbService.EngineExe), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfAmd, () => CnfAmdFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfOriginal, () => CnfOriginalFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),

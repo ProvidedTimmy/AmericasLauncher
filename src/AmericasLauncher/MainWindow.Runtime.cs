@@ -32,8 +32,8 @@ public partial class MainWindow
         new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
         new(BuiltInRunners.Bogdy, () => RuntimeBogdyProfile() is { } profile ? VodkaOutputDir(profile) : null, "victory-amd.exe", ""),
         new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe", ""),
-        // LMB: its bin folder is the runtime folder (larp.exe is in bin).
-        new(BuiltInRunners.Lmb, () => LmbService.BinDir, "larp.exe", ""),
+        // LMB: its bin folder is the runtime folder. From v0.9.0 larp.exe is not in bin, so the launcher marks the install.
+        new(BuiltInRunners.Lmb, () => LmbService.BinDir, LmbService.UsesNativeSetup ? @"..\larp-launcher.exe" : "larp.exe", ""),
     ];
 
     private async Task RefreshRuntimePageAsync()

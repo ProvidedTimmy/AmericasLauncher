@@ -34,7 +34,7 @@ public partial class MainWindow
         new(BuiltInRunners.Kovak, () => RuntimeKovakProfile() is { } profile ? VodkaOutputDir(profile) : null, "kovak.exe"),
         new(BuiltInRunners.Bogdy, () => BogdyPackage.Root, "victory-amd.exe"),
         new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
-        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.BinDir : null, "larp.exe"),
+        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.EngineDir : null, "larp.exe"),
         new(BuiltInRunners.CnfAmd, () => CnfAmdFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new(BuiltInRunners.CnfOriginal, () => CnfOriginalFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),

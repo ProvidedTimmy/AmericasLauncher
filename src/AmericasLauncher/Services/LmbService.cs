@@ -22,8 +22,8 @@ public static class LmbService
     public const string PageUrl = "https://github.com/larp-more-better/larp-more-better";
     public const string ReleasesUrl = PageUrl + "/releases";
 
-    // LarpMoreBetter-0.8.0.zip (current) and larp-more-better-v0.6.3-universal.zip (older releases)
-    private static readonly Regex ZipName = new(@"^(?:LarpMoreBetter-|larp-more-better-v)(\d+\.\d+\.\d+)(?:-universal)?\.zip$", RegexOptions.CultureInvariant);
+    // LarpMoreBetter-0.9.0-Moonshot.zip (the codename changes), LarpMoreBetter-0.8.1.zip and larp-more-better-v0.6.3-universal.zip
+    private static readonly Regex ZipName = new(@"^(?:LarpMoreBetter-|larp-more-better-v)(\d+\.\d+\.\d+)(?:-[A-Za-z]+)?\.zip$", RegexOptions.CultureInvariant);
     private static readonly Regex DropinName = new(@"^LarpMoreBetter-(\d+\.\d+\.\d+)-dropin-from-(\d+\.\d+\.\d+)\.zip$", RegexOptions.CultureInvariant);
 
     public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
@@ -45,6 +45,15 @@ public static class LmbService
     /// </summary>
     public static async Task<int> PlayAsync(string profile, Action<string> log, string pauseMessage)
     {
+        // Before Native Setup there is no game to start: open LMB's own window, which runs the setup.
+        if (UsesNativeSetup && !File.Exists(EngineExe))
+        {
+            log("Larp More Better needs its setup first. Finish it in the LMB window, then press Play again.");
+            using var setup = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(LauncherExe)
+            { WorkingDirectory = Root, UseShellExecute = true });
+            return 0;
+        }
+
         var args = new List<string> { "--play" };
         if (await HardwareFactsAsync(log) is { } facts)
         {
@@ -109,8 +118,19 @@ public static class LmbService
     public static string LauncherExe => Path.Combine(Root, "larp-launcher.exe");
     private static string VersionFile => Path.Combine(Root, "installed-version.txt");
 
-    /// <summary>True when the files of a release are in place: larp-launcher.exe and the game exe in bin.</summary>
-    public static bool IsInstalled => File.Exists(LauncherExe) && File.Exists(Path.Combine(BinDir, "larp.exe"));
+    /// <summary>
+    /// True from v0.9.0 on: larp.exe is no longer in the zip. LMB's own Native Setup creates it in the install
+    /// folder itself, not in bin.
+    /// </summary>
+    public static bool UsesNativeSetup => Version.TryParse(InstalledVersion(), out var v) && v >= new Version(0, 9, 0);
+
+    /// <summary>The folder larp.exe is in: the install folder from v0.9.0 on, bin before that.</summary>
+    public static string EngineDir => UsesNativeSetup ? Root : BinDir;
+
+    public static string EngineExe => Path.Combine(EngineDir, "larp.exe");
+
+    /// <summary>True when the files of a release are in place.</summary>
+    public static bool IsInstalled => File.Exists(LauncherExe) && (UsesNativeSetup || File.Exists(EngineExe));
 
     /// <summary>The newest release seen by the last <see cref="ListAsync"/>, or null before any check.</summary>
     public static string? LatestVersion { get; private set; }

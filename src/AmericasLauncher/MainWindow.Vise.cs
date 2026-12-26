@@ -37,7 +37,7 @@ public partial class MainWindow
             new(BuiltInRunners.VodkaRdna, vodkaRdna == null ? null : ViseJoin(VodkaOutputDir(vodkaRdna), "vodka.exe")),
             new(BuiltInRunners.VodkaContinued, RuntimeVodkaContinuedProfile() is { } continued ? ViseJoin(VodkaOutputDir(continued), "vodka-continued.exe") : null),
             new(BuiltInRunners.CnfCommunity, ViseJoin(CnfCommunityFolder, "bin", "larp.exe")),
-            new(BuiltInRunners.Lmb, LmbService.IsInstalled ? Path.Combine(LmbService.BinDir, "larp.exe") : null),
+            new(BuiltInRunners.Lmb, LmbService.IsInstalled ? LmbService.EngineExe : null),
             new(BuiltInRunners.CnfAmd, ViseJoin(CnfAmdFolder, "bin", "larp.exe")),
             new(BuiltInRunners.MiniXs, string.IsNullOrWhiteSpace(MiniXsService.Exe) ? null : MiniXsService.Exe),
             new(BuiltInRunners.CnfGimzzy, ViseJoin(CnfGimzzyFolder, "bin", "larp.exe")),
